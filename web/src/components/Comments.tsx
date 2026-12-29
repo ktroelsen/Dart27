@@ -5,8 +5,8 @@ import { useAuth } from '../auth';
 import { ago } from '../format';
 import { useGame, useStateCtx } from '../state';
 
-/** The talk about one match, or (null) about the whole tournament. */
-export default function Comments({ matchId }: { matchId: string | null }) {
+/** The talk about one match; it is also part of the shared chat (pages/Chat). */
+export default function Comments({ matchId }: { matchId: string }) {
   const s = useGame();
   const { change } = useStateCtx();
   const { user } = useAuth();

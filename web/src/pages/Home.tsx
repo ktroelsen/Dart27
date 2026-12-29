@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import type { Match } from '../api';
 import { useAuth } from '../auth';
-import Comments from '../components/Comments';
 import { PageHeader } from '../components/Layout';
 import MatchCard from '../components/MatchCard';
 import { ago, dayKey, dayName, left } from '../format';
@@ -55,8 +54,6 @@ export default function Home() {
       {days.map((list) => <Group key={list[0].id} title={dayName(list[0].startUtc, now)} list={list} />)}
       {done.length > 0 && <Group title="Spillet" list={done} />}
 
-      <h2 className="mt-10 mb-3 text-xl font-bold">Snak</h2>
-      <Comments matchId={null} />
       {s.syncedAt && <p className="mt-8 text-center text-xs text-muted">Kampe og snit fra <a className="underline" href="https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship" target="_blank" rel="noreferrer">Wikipedia</a> (CC BY-SA), hentet {ago(s.syncedAt, now)}</p>}
     </>
   );

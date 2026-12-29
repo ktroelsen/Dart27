@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { useAuth } from './auth';
 import Layout from './components/Layout';
 import Admin from './pages/Admin';
+import Chat from './pages/Chat';
 import Home from './pages/Home';
 import Join from './pages/Join';
 import Live from './pages/Live';
@@ -23,6 +24,7 @@ export default function App() {
           <Route index element={<Home />} />
           <Route path="kamp/:id" element={<MatchPage />} />
           <Route path="live" element={<Live />} />
+          <Route path="chat" element={<Chat />} />
           <Route path="traeet" element={<Tree />} />
           <Route path="stilling" element={<Standings />} />
           <Route path="spillere" element={<Players />} />

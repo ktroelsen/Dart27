@@ -75,7 +75,7 @@ export default function MatchPage() {
       {known && <Section title="Claudes forudsigelse"><PredictionPanel m={m} /></Section>}
       {known && <Section title="Turneringen indtil nu"><div className="grid gap-3 sm:grid-cols-2"><Path id={m.a!} title /><Path id={m.b!} title /></div></Section>}
       {known && user?.admin && <Section title="Admin"><AdminMatch key={`${m.id}-${m.setsA}-${m.setsB}-${m.done}-${JSON.stringify(m.stats)}`} m={m} /></Section>}
-      <Section title="Snak om kampen"><Comments matchId={m.id} /></Section>
+      <Section title="Snak om kampen"><p className="mb-3 text-sm text-muted">Det, du skriver her, kommer også i den fælles <Link to="/chat" className="font-semibold text-accent underline">chat</Link>.</p><Comments matchId={m.id} /></Section>
     </>
   );
 }

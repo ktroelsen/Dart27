@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Match } from './api';
 import { next, options, pick } from './bracket';
+import { unread } from './chat';
 import { isLive, stillOn } from './live';
 import { age, dayName, left, time } from './format';
 
@@ -37,4 +38,11 @@ test('a guess is out when the expected loser has won too many sets', () => {
   expect(isLive(m)).toBe(true);
   expect(isLive({ ...m, setsA: 0, setsB: 0 })).toBe(false);
   expect(isLive({ ...m, setsA: 0, setsB: 0, started: true })).toBe(true);
+});
+test('only the others\' messages since last time are new', () => {
+  const c = (by: string, at: string) => ({ id: at, matchId: null, by, text: 'x', at });
+  const list = [c('Bo', '2026-12-29T20:00:00.123+00:00'), c('Anna', '2026-12-29T20:01:00+00:00'), c('Bo', '2026-12-29T20:02:00+00:00')];
+  expect(unread(list, 'Anna', '')).toBe(2);
+  expect(unread(list, 'Anna', list[0].at)).toBe(1);
+  expect(unread(list, 'Anna', list[2].at)).toBe(0);
 });

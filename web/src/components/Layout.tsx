@@ -1,7 +1,8 @@
-import { GitFork, Home, Radio, Shield, Trophy, Users, WifiOff, type LucideIcon } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { GitFork, Home, MessageCircle, Radio, Shield, Trophy, Users, WifiOff, type LucideIcon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth';
+import { lastSeen, markSeen, unread } from '../chat';
 import { useStateCtx } from '../state';
 import Logo from './Logo';
 import SettingsMenu from './SettingsMenu';
@@ -9,6 +10,7 @@ import SettingsMenu from './SettingsMenu';
 const nav: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/', label: 'Kampe', icon: Home },
   { to: '/live', label: 'Live', icon: Radio },
+  { to: '/chat', label: 'Chat', icon: MessageCircle },
   { to: '/traeet', label: 'Træet', icon: GitFork },
   { to: '/stilling', label: 'Stilling', icon: Trophy },
   { to: '/spillere', label: 'Spillere', icon: Users },
@@ -22,8 +24,18 @@ export default function Layout() {
   const main = useRef<HTMLElement>(null);
   const { pathname, hash } = useLocation();
 
-  // The page scrolls inside <main>, so a new page starts at the top (a #hash scrolls itself).
-  useEffect(() => { if (!hash) main.current?.scrollTo(0, 0); }, [pathname, hash]);
+  // The page scrolls inside <main>, so a new page starts at the top (a #hash and the chat scroll themselves).
+  useEffect(() => { if (!hash && pathname !== '/chat') main.current?.scrollTo(0, 0); }, [pathname, hash]);
+
+  // Reading the chat marks it as seen; elsewhere the menu shows how many new messages there are.
+  const [seen, setSeen] = useState(lastSeen);
+  const newest = state?.comments.at(-1)?.at;
+  useEffect(() => { if (pathname === '/chat' && newest) { markSeen(newest); setSeen(newest); } }, [pathname, newest]);
+  const news = pathname === '/chat' ? 0 : unread(state?.comments ?? [], user?.name, seen);
+  const badge = (to: string) => to === '/chat' && news > 0 && (
+    <span className="absolute -top-1.5 left-2.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[0.65rem] leading-none font-bold text-ink num">
+      {news > 9 ? '9+' : news}<span className="sr-only"> nye beskeder</span></span>
+  );
 
   return (
     <div className="flex h-full flex-col">
@@ -42,7 +54,7 @@ export default function Layout() {
                   }`
                 }
               >
-                <Icon className="h-4 w-4" />
+                <span className="relative"><Icon className="h-4 w-4" />{badge(to)}</span>
                 {label}
               </NavLink>
             ))}
@@ -69,15 +81,15 @@ export default function Layout() {
         </div>
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-6 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
         {nav.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             end={to === '/'}
-            className={({ isActive }) => `flex flex-col items-center gap-1 py-2.5 text-xs font-semibold ${isActive ? 'text-accent' : 'text-muted'}`}
+            className={({ isActive }) => `flex flex-col items-center gap-1 py-2.5 text-[0.7rem] font-semibold ${isActive ? 'text-accent' : 'text-muted'}`}
           >
-            <Icon className="h-5 w-5" />
+            <span className="relative"><Icon className="h-5 w-5" />{badge(to)}</span>
             {label}
           </NavLink>
         ))}

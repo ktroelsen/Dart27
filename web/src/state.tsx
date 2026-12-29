@@ -5,6 +5,8 @@ type StateCtx = {
   state: State | null;
   error: string | null;
   /** A change: PUT/POST/DELETE that answers the whole state, put in place at once. */
+  /** Ask for news now instead of at the next poll. */
+  refresh: () => Promise<void>;
   change: (path: string, init: RequestInit & { json?: unknown }) => Promise<State>;
 };
 
@@ -64,7 +66,7 @@ export function StateProvider({ children }: { children: ReactNode }) {
     return next;
   }, [set]);
 
-  return <Ctx.Provider value={{ state, error, change }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ state, error, refresh: load, change }}>{children}</Ctx.Provider>;
 }
 
 export function useStateCtx() {
