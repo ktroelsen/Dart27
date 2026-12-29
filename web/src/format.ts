@@ -45,7 +45,7 @@ export const COUNTRIES: Record<string, string> = {
   ENG: 'England', NOR: 'Norge', NED: 'Holland', GER: 'Tyskland', NIR: 'Nordirland', SCO: 'Skotland',
 };
 
-export const pct = (p: number) => (p > 0 && p < 0.01 ? '<1 %' : `${Math.round(p * 100)} %`);
+export const pct = (p: number) => (p > 0 && p < 0.01 ? '<1\u00a0%' : `${Math.round(p * 100)}\u00a0%`);
 export const dec = (n: number) => n.toLocaleString('da-DK', { maximumFractionDigits: 2 });
 export const playerOf = (s: State, id: string | null): PlayerView | undefined => s.players.find((p) => p.player.id === id);
 export const nameOf = (s: State, id: string | null) => playerOf(s, id)?.player.name ?? '?';
