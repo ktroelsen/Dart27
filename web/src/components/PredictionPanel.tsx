@@ -55,12 +55,28 @@ function AskButton({ m }: { m: Match }) {
   const [busy, setBusy] = useState(false);
   const needsStats = m.done && (m.stats?.t180A == null || m.stats.t180B == null || m.stats.high == null || m.stats.nineDarter == null);
   if (s.pending) {
+    const here = s.pending.matchId === m.id;
+    // Without a token the app cannot know whether the run was started, so it must not say that it was.
+    const manual = s.predictUrl !== null;
     return (
-      <p role="status" className="mt-4 flex items-center gap-2 border-t border-line pt-4 text-sm font-semibold text-accent">
-        <RefreshCw className="h-4 w-4 animate-spin" />
-        {s.pending.matchId === m.id ? 'Claude er på sagen. Svaret kommer her af sig selv.' : 'Claude er i gang med en anden kamp.'}
-        {user?.admin && <button onClick={() => void change('/api/pending', { method: 'DELETE' })} className="ml-auto text-xs text-muted underline">Vent ikke</button>}
-      </p>
+      <div role="status" className="mt-4 border-t border-line pt-4 text-sm">
+        <p className="flex items-center gap-2 font-semibold text-accent">
+          <RefreshCw className="h-4 w-4 shrink-0 animate-spin" />
+          {here ? (manual ? 'Venter på svar fra GitHub' : 'Claude er på sagen. Svaret kommer her af sig selv.') : 'Venter på svar om en anden kamp.'}
+          {user?.admin && <button onClick={() => void change('/api/pending', { method: 'DELETE' })} className="ml-auto shrink-0 text-xs text-muted underline">Vent ikke</button>}
+        </p>
+        {manual && user?.admin && (
+          <div className="mt-3 rounded-xl bg-chip-yellow p-3">
+            <p className="font-semibold">Claude går først i gang, når du har startet den på GitHub:</p>
+            <ol className="mt-1 list-decimal space-y-1 pl-5">
+              <li><a href={s.predictUrl!} target="_blank" rel="noreferrer" className="font-semibold underline">Åbn GitHub</a>, og log ind.</li>
+              <li>Tryk på Run workflow til højre.</li>
+              <li>Skriv <b>{s.pending.matchId}</b> i feltet, og tryk på den grønne Run workflow.</li>
+            </ol>
+            <p className="mt-2">Svaret kommer her af sig selv, når den er færdig.</p>
+          </div>
+        )}
+      </div>
     );
   }
   if (!user?.admin || (m.locked && !needsStats)) return null;
@@ -77,7 +93,7 @@ function AskButton({ m }: { m: Match }) {
     <div className="mt-4 border-t border-line pt-4">
       <button onClick={() => void ask()} disabled={busy} className="btn-primary w-full"><Bot className="h-5 w-5" />
         {needsStats ? "Lad Claude finde 180'ere og lukninger" : m.prediction ? 'Spørg Claude igen' : 'Spørg Claude'}</button>
-      {s.predictUrl && <p className="mt-2 text-xs text-muted">Åbner GitHub. Tryk på Run workflow, og skriv <b>{m.id}</b> i feltet.</p>}
+      {s.predictUrl && <p className="mt-2 text-xs text-muted">Åbner GitHub, hvor du selv skal trykke på Run workflow og skrive <b>{m.id}</b> i feltet.</p>}
       {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
     </div>
   );
