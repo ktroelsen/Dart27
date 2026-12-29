@@ -92,7 +92,8 @@ function AskButton({ m }: { m: Match }) {
   return (
     <div className="mt-4 border-t border-line pt-4">
       <button onClick={() => void ask()} disabled={busy} className="btn-primary w-full"><Bot className="h-5 w-5" />
-        {needsStats ? "Lad Claude finde 180'ere og lukninger" : m.prediction ? 'Spørg Claude igen' : 'Spørg Claude'}</button>
+        {needsStats ? "Lad Claude finde 180'ere og lukninger" : m.prediction ? 'Hent nye odds og point' : 'Hent odds, point og bud'}</button>
+      {!m.locked && <p className="mt-2 text-xs text-muted">Claude finder de nyeste odds, og de 6 point for sejr deles på ny. Alle får de samme point, også dem, der allerede har gættet.</p>}
       {s.predictUrl && <p className="mt-2 text-xs text-muted">Åbner GitHub, hvor du selv skal trykke på Run workflow og skrive <b>{m.id}</b> i feltet.</p>}
       {(error ?? (s.predictError?.matchId === m.id ? s.predictError.text : null)) && <p role="alert" className="mt-2 text-sm text-danger">{error ?? s.predictError?.text}</p>}
     </div>

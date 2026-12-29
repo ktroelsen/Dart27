@@ -52,6 +52,16 @@ public static class Rules
         .Where(m => m.Winner is not null && !Draw.NoBracketPoints.Contains(m.Id) && b.Picks.GetValueOrDefault(m.Id) == m.Winner)
         .Sum(m => BracketPoints(m.Round));
 
+    public const int SharedPoints = 6;
+
+    /// <summary>The bigger the favourite, the less a win is worth: 6 points are split 1–5 to 5–1 by the chances. Follows the
+    /// newest odds until the match locks and stands still from then on.</summary>
+    public static void ShareWinPoints(GameDoc g, DateTimeOffset now)
+    {
+        foreach (var m in g.Matches.Where(m => m.A is not null && m.B is not null && !m.Locked(now)))
+            m.WinPointsA = Math.Clamp((int)Math.Round(SharedPoints * (1 - Outlook.Beats(g, m, m.A!, m.B!)), MidpointRounding.AwayFromZero), 1, SharedPoints - 1);
+    }
+
     /// <summary>Points for one guess; null until the match is over. "Closest" is among everyone who guessed.</summary>
     public static Points? Score(Match m, Guess x, IEnumerable<Guess> all)
     {
@@ -71,7 +81,7 @@ public static class Rules
             if (Math.Abs(mine - h) == best) high = 2;
         }
         if (s?.NineDarter is { } n && x.NineDarter == n) nine = n ? 10 : 1;
-        return new(right ? 3 : 0, exact ? 3 : 0, over, high, most, nine);
+        return new(right ? m.WinPoints(winner == m.A) : 0, exact ? 3 : 0, over, high, most, nine);
     }
 
     /// <summary>The admin says the match has begun: guesses lock at once, whatever the expected time.</summary>

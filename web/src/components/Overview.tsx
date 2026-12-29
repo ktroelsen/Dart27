@@ -18,11 +18,11 @@ export default function Overview({ m }: { m: Match }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
-        {([[m.a, a, 'text-side-a'], [m.b, b, 'text-side-b']] as const).map(([id, name, color]) => {
+        {([[m.a, a, 'text-side-a', m.winPointsA], [m.b, b, 'text-side-b', m.winPointsB]] as const).map(([id, name, color, worth]) => {
           const list = m.guesses.filter((g) => g.winner === id).sort((x, y) => x.loserSets - y.loserSets || byName(x, y));
           return (
             <section key={id} className="card min-w-0 p-3 sm:p-4">
-              <h3 className="mb-2 text-sm leading-tight text-muted"><span className={`block truncate text-base font-bold ${color}`}>{name}</span>{list.length === 0 ? 'Ingen tror på sejr' : `${list.length} tror på sejr`}</h3>
+              <h3 className="mb-2 text-sm leading-tight text-muted"><span className={`block truncate text-base font-bold ${color}`}>{name}</span>{list.length === 0 ? 'Ingen tror på sejr' : `${list.length} tror på sejr`}<span className="block">Sejr giver {worth} point</span></h3>
               <ul className="divide-y divide-line">
                 {list.map((g) => {
                   const hit = m.done ? !!g.points?.score : stillOn(m, g);

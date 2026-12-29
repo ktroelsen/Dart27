@@ -59,7 +59,10 @@ public class Match
     public bool Manual { get; set; }
     public double Line180 { get; set; }
     public Stats? Stats { get; set; }
+    /// <summary>What a win for A is worth, 1–5 of the 6 shared points; B's is the rest (Rules.ShareWinPoints). Null: 3 each.</summary>
+    public int? WinPointsA { get; set; }
 
+    public int WinPoints(bool a) => a ? WinPointsA ?? 3 : Rules.SharedPoints - (WinPointsA ?? 3);
     public string? Winner => !Done ? null : SetsA > SetsB ? A : B;
     /// <summary>The times are estimates, so a match that is already under way is locked too.</summary>
     public bool Locked(DateTimeOffset now) => Done || StartedAt is not null || now >= StartUtc || Sets.Count > 0 || SetsA + SetsB > 0;

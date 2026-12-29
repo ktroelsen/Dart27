@@ -173,7 +173,7 @@ public class Ctx(HttpContext http, JsonDoc<GameDoc> doc, TimeProvider clock, ICo
         var now = clock.GetUtcNow();
         try
         {
-            var g = await doc.UpdateAsync(g => { change(g, now); g.Version++; return g; }, http.RequestAborted);
+            var g = await doc.UpdateAsync(g => { change(g, now); Rules.ShareWinPoints(g, now); g.Version++; return g; }, http.RequestAborted);
             then?.Invoke();
             return Results.Ok(Views.State(g, Me, now, GameEndpoints.PredictUrl(config)));
         }

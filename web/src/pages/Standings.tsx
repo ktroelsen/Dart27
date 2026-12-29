@@ -4,7 +4,7 @@ import { PageHeader } from '../components/Layout';
 import { useGame } from '../state';
 
 const RULES: [string, string][] = [
-  ['Vinder af kampen', '3'], ['Præcist sætresultat', '+3'], ["Over/under antal 180'ere", '2'], ['Tættest på højeste lukning', '2'],
+  ['Vinder af kampen, mest for en underdog', '1–5'], ['Præcist sætresultat', '+3'], ["Over/under antal 180'ere", '2'], ['Tættest på højeste lukning', '2'],
   ["Flest 180'ere", '1'], ['9-darter: rigtigt nej', '1'], ['9-darter: rigtigt ja', '10'],
   ['Træet: kvartfinalist', '1'], ['Træet: semifinalist', '3'], ['Træet: finalist', '6'], ['Træet: verdensmester', '12'],
 ];
@@ -29,6 +29,7 @@ export default function Standings() {
       </ol>
       <h2 className="mt-10 mb-3 text-xl font-bold">Sådan får I point</h2>
       <dl className="card divide-y divide-line">{RULES.map(([k, v]) => <div key={k} className="flex justify-between px-4 py-3 text-sm"><dt>{k}</dt><dd className="font-bold num">{v}</dd></div>)}</dl>
+      <p className="mt-3 text-sm text-muted">De to spilleres sejre giver 6 point tilsammen: 3 og 3 i en lige kamp, 1 og 5 når den ene er stor favorit. Pointene følger de nyeste odds, indtil kampen låser.</p>
       <p className="mt-3 text-sm text-muted">Gæt låser, når admin starter kampen, og senest når den ventes at starte. Er to lige tæt på lukningen, får begge point. Claude gætter på samme vilkår.</p>
     </>
   );

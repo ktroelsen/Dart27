@@ -18,6 +18,7 @@ public class Sync(IHttpClientFactory http, JsonDoc<GameDoc> doc, IConfiguration 
             if (g.Played.Count == 0) ApplyWiki(g, seed);
             Draw.Advance(g);
             ApplyTimes(g, seed);
+            Rules.ShareWinPoints(g, clock.GetUtcNow());
             if (claude.Configured) g.Pending = null; // a restart stopped the question
             g.Version++;
             return 0;
@@ -95,6 +96,7 @@ public class Sync(IHttpClientFactory http, JsonDoc<GameDoc> doc, IConfiguration 
         var synced = g.SyncedAt;
         var before = Key();
         change(g);
+        Rules.ShareWinPoints(g, clock.GetUtcNow());
         var at = g.SyncedAt;
         g.SyncedAt = synced;
         var changed = before != Key();

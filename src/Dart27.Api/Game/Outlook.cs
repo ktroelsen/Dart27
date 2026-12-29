@@ -37,7 +37,7 @@ public static class Outlook
     }
 
     // Longer matches favour the better player a little more.
-    static double Beats(GameDoc g, Match m, string a, string b)
+    public static double Beats(GameDoc g, Match m, string a, string b)
     {
         if (g.Predictions.GetValueOrDefault(m.Id) is { } x)
         {

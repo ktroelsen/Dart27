@@ -163,6 +163,36 @@ public class RulesTests
         Assert.Equal(2, Rules.Score(m, g.Guesses[1], g.Guesses)!.High);
     }
 
+    [Theory]
+    [InlineData(0.95, 1)]
+    [InlineData(0.67, 2)]
+    [InlineData(0.55, 3)]
+    [InlineData(0.33, 4)]
+    [InlineData(0.05, 5)]
+    public void An_underdog_is_worth_more_and_the_split_stands_still_once_locked(double winA, int forA)
+    {
+        var g = Game();
+        void Odds(double p, DateTimeOffset now) { g.Predictions["r16-5"] = new() { A = "daryl-gurney", B = "gary-anderson", WinA = p }; Rules.ShareWinPoints(g, now); }
+        Odds(0.5, Before);
+        Odds(winA, Before);
+        var m = Draw.Find(g, "r16-5");
+        Assert.Equal((forA, 6 - forA), (m.WinPoints(true), m.WinPoints(false)));
+        Rules.SaveGuess(g, "A", "r16-5", Pick("daryl-gurney", 1), Before);
+        Rules.Start(g, "r16-5", Before);
+        Odds(0.5, Before);
+        Rules.SetResult(g, "r16-5", 4, 2);
+        Assert.Equal(forA, Rules.Score(m, g.Guesses[0], g.Guesses)!.Total);
+    }
+
+    [Fact]
+    public void Without_a_prediction_the_strengths_decide_the_points()
+    {
+        var g = Game();
+        g.Strengths = RealAnalysis().Strengths;
+        Rules.ShareWinPoints(g, new(2026, 12, 29, 18, 0, 0, TimeSpan.Zero));
+        Assert.Equal((1, 5), (Draw.Find(g, "r16-1").WinPoints(true), Draw.Find(g, "r16-1").WinPoints(false)));
+    }
+
     [Fact]
     public void A_bracket_must_hang_together_and_gives_more_the_further_it_gets()
     {

@@ -116,7 +116,7 @@ public class Predictor(IClaude claude, JsonDoc<GameDoc> doc, TimeProvider clock,
             var m = Draw.Find(g, matchId);
             var answer = JsonSerializer.Deserialize<Answer>(await claude.AskAsync(Prompt(g, m, clock.GetUtcNow()), limit.Token), AppJson.Options);
             var result = Check(m, answer, clock.GetUtcNow());
-            await doc.UpdateAsync(g => { Sync.ApplyAnalysis(g, result, clock.GetUtcNow()); g.PredictError = null; g.Pending = null; g.Version++; return 0; }, stopping);
+            await doc.UpdateAsync(g => { Sync.ApplyAnalysis(g, result, clock.GetUtcNow()); Rules.ShareWinPoints(g, clock.GetUtcNow()); g.PredictError = null; g.Pending = null; g.Version++; return 0; }, stopping);
             return;
         }
         catch (OperationCanceledException) when (stopping.IsCancellationRequested) { return; } // Sync clears what a restart left behind

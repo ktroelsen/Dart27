@@ -36,6 +36,7 @@ export default function MatchCard({ m }: { m: Match }) {
         <span className="order-2 text-2xl font-extrabold num">{played ? `${m.setsA}–${m.setsB}` : <span className="text-base text-muted">mod</span>}</span>
       </div>
       {!m.done && m.prediction && <div className="mt-4"><ChanceBar a={m.prediction.winA} /></div>}
+      {known && !m.done && <p className="mt-3 flex justify-between text-xs text-muted num"><span>Sejr: <b className="text-fg">{m.winPointsA} point</b></span><span>Sejr: <b className="text-fg">{m.winPointsB} point</b></span></p>}
       {known && (
         <div className="mt-3 flex items-center gap-2 border-t border-line pt-3 text-sm">
           {mine ? (
