@@ -44,6 +44,8 @@ public class Match
     public DateTimeOffset StartUtc { get; set; }
     /// <summary>False while only the day is known; StartUtc is then the day's first session.</summary>
     public bool StartKnown { get; set; }
+    /// <summary>When the admin started the match; that locks the guesses before the expected time.</summary>
+    public DateTimeOffset? StartedAt { get; set; }
     /// <summary>Order of play within the tournament (Wikipedia's match number), when known.</summary>
     public int? No { get; set; }
     public int SetsA { get; set; }
@@ -60,7 +62,7 @@ public class Match
 
     public string? Winner => !Done ? null : SetsA > SetsB ? A : B;
     /// <summary>The times are estimates, so a match that is already under way is locked too.</summary>
-    public bool Locked(DateTimeOffset now) => Done || now >= StartUtc || Sets.Count > 0 || SetsA + SetsB > 0;
+    public bool Locked(DateTimeOffset now) => Done || StartedAt is not null || now >= StartUtc || Sets.Count > 0 || SetsA + SetsB > 0;
 }
 
 /// <summary>What the special bets are settled on. Any field may be unknown; its bet then waits.</summary>
@@ -87,7 +89,6 @@ public class Guess
     public int? High { get; set; }
     public Most? Most180 { get; set; }
     public bool? NineDarter { get; set; }
-    public bool Joker { get; set; }
     public DateTimeOffset At { get; set; }
 }
 

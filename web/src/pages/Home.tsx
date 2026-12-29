@@ -5,11 +5,12 @@ import type { Match } from '../api';
 import { useAuth } from '../auth';
 import Comments from '../components/Comments';
 import { PageHeader } from '../components/Layout';
-import MatchCard, { isLive } from '../components/MatchCard';
+import MatchCard from '../components/MatchCard';
 import { ago, dayKey, dayName, left } from '../format';
+import { isLive } from '../live';
 import { useGame } from '../state';
 
-const byStart = (x: Match, y: Match) => x.startUtc.localeCompare(y.startUtc) || (x.no ?? 999) - (y.no ?? 999) || x.index - y.index;
+export const byStart = (x: Match, y: Match) => x.startUtc.localeCompare(y.startUtc) || (x.no ?? 999) - (y.no ?? 999) || x.index - y.index;
 
 export function useNow() {
   const [now, setNow] = useState(() => new Date());

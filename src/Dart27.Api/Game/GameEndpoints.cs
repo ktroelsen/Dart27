@@ -56,6 +56,8 @@ public static class GameEndpoints
 
         // ---- Admin ----
 
+        admin.MapPost("/matches/{id}/start", (string id, Ctx c) => c.Change((g, now) => Rules.Start(g, id, now)));
+        admin.MapDelete("/matches/{id}/start", (string id, Ctx c) => c.Change((g, _) => Draw.Find(g, id).StartedAt = null));
         admin.MapPut("/matches/{id}/result", (string id, ResultInput body, Ctx c) => c.Change((g, _) => Rules.SetResult(g, id, body.SetsA, body.SetsB)));
         admin.MapDelete("/matches/{id}/result", (string id, Ctx c) => c.Change((g, _) => Rules.ClearResult(g, id)));
         admin.MapPut("/matches/{id}/stats", (string id, Stats body, Ctx c) => c.Change((g, _) =>

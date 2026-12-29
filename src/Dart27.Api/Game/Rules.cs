@@ -1,8 +1,8 @@
 namespace Dart27.Api.Game;
 
-public record Points(int Winner, int Score, int Over180, int High, int Most180, int Nine, int Factor)
+public record Points(int Winner, int Score, int Over180, int High, int Most180, int Nine)
 {
-    public int Total => (Winner + Score + Over180 + High + Most180 + Nine) * Factor;
+    public int Total => Winner + Score + Over180 + High + Most180 + Nine;
 }
 
 // The only place that knows the game: what may be guessed and when, and what it is worth.
@@ -19,21 +19,11 @@ public static class Rules
         if (x.LoserSets < 0 || x.LoserSets >= Draw.FirstTo(m.Round)) throw new RuleException("Resultatet passer ikke til kampen.");
         if (x.High is < 2 or > 170) throw new RuleException("Højeste lukning er mellem 2 og 170.");
 
-        if (x.Joker)
-        {
-            foreach (var other in g.Guesses.Where(o => o.By == by && o.MatchId != matchId && o.Joker))
-            {
-                var om = Draw.Find(g, other.MatchId);
-                if (om.StartUtc.UtcDateTime.Date != m.StartUtc.UtcDateTime.Date) continue;
-                if (om.Locked(now)) throw new RuleException("Du har allerede brugt dagens joker på en kamp, der er begyndt.");
-                other.Joker = false; // the joker moves
-            }
-        }
         g.Guesses.RemoveAll(o => o.By == by && o.MatchId == matchId);
         g.Guesses.Add(new Guess
         {
             By = by, MatchId = matchId, Winner = x.Winner!, WinnerSets = Draw.FirstTo(m.Round), LoserSets = x.LoserSets,
-            Over180 = x.Over180, High = x.High, Most180 = x.Most180, NineDarter = x.NineDarter, Joker = x.Joker, At = now,
+            Over180 = x.Over180, High = x.High, Most180 = x.Most180, NineDarter = x.NineDarter, At = now,
         });
     }
 
@@ -81,7 +71,16 @@ public static class Rules
             if (Math.Abs(mine - h) == best) high = 2;
         }
         if (s?.NineDarter is { } n && x.NineDarter == n) nine = n ? 10 : 1;
-        return new(right ? 3 : 0, exact ? 3 : 0, over, high, most, nine, x.Joker ? 2 : 1);
+        return new(right ? 3 : 0, exact ? 3 : 0, over, high, most, nine);
+    }
+
+    /// <summary>The admin says the match has begun: guesses lock at once, whatever the expected time.</summary>
+    public static void Start(GameDoc g, string id, DateTimeOffset now)
+    {
+        var m = Draw.Find(g, id);
+        if (m.A is null || m.B is null) throw new RuleException("Spillerne er ikke fundet endnu.");
+        if (m.Done) throw new RuleException("Kampen er slut.");
+        m.StartedAt ??= now;
     }
 
     public static void SetResult(GameDoc g, string id, int a, int b)
@@ -111,4 +110,4 @@ public static class Rules
     }
 }
 
-public record GuessInput(string? Winner, int LoserSets, bool? Over180, int? High, Most? Most180, bool? NineDarter, bool Joker);
+public record GuessInput(string? Winner, int LoserSets, bool? Over180, int? High, Most? Most180, bool? NineDarter);

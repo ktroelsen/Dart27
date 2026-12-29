@@ -1,8 +1,7 @@
-import { Sparkles } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { errorMessage, type GuessInput, type Match, type Most } from '../api';
 import { useAuth } from '../auth';
-import { dayKey, dec, lastName, nameOf } from '../format';
+import { dec, lastName, nameOf } from '../format';
 import { useGame, useStateCtx } from '../state';
 
 function Choice<T>({ value, options, onChange, label }: { value: T | null; options: [T, string][]; onChange: (v: T | null) => void; label: string }) {
@@ -35,7 +34,6 @@ export default function GuessForm({ m }: { m: Match }) {
   const [high, setHigh] = useState(mine?.high?.toString() ?? '');
   const [most180, setMost] = useState<Most | null>(mine?.most180 ?? null);
   const [nineDarter, setNine] = useState<boolean | null>(mine?.nineDarter ?? null);
-  const [joker, setJoker] = useState(mine?.joker ?? false);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,13 +41,12 @@ export default function GuessForm({ m }: { m: Match }) {
 
   const a = lastName(nameOf(s, m.a)), b = lastName(nameOf(s, m.b));
   const losers = Array.from({ length: m.firstTo }, (_, i) => i);
-  const jokerElsewhere = s.matches.find((x) => x.id !== m.id && dayKey(x.startUtc) === dayKey(m.startUtc) && x.guesses.some((g) => g.by === user?.name && g.joker));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!score) return;
     const [winner, loserSets] = score.split(':');
-    const json: GuessInput = { winner, loserSets: Number(loserSets), over180, high: high ? Number(high) : null, most180, nineDarter, joker };
+    const json: GuessInput = { winner, loserSets: Number(loserSets), over180, high: high ? Number(high) : null, most180, nineDarter };
     setBusy(true); setError(null);
     try { await change(`/api/matches/${m.id}/guess`, { method: 'PUT', json }); setSaved(true); }
     catch (err) { setError(errorMessage(err)); }
@@ -91,12 +88,6 @@ export default function GuessForm({ m }: { m: Match }) {
       <Row title="Kommer der en 9-darter?" points="Nej: 1 point. Ja: 10 point">
         <Choice label="9-darter" value={nineDarter} onChange={edit(setNine)} options={[[true, 'Ja!'], [false, 'Nej']]} />
       </Row>
-      <button type="button" aria-pressed={joker} onClick={() => edit(setJoker)(!joker)}
-        className={`flex w-full items-center gap-3 rounded-2xl border-2 p-4 text-left ${joker ? 'border-gold bg-chip-yellow' : 'border-line'}`}>
-        <Sparkles className="h-6 w-6 shrink-0 text-gold" />
-        <span><span className="block font-bold">{joker ? 'Joker sat: dobbelte point' : 'Brug dagens joker'}</span>
-          <span className="text-sm text-muted">{jokerElsewhere ? 'Du har sat den på en anden kamp i dag. Den flytter hertil.' : 'Dobbelte point på denne kamp. Én om dagen.'}</span></span>
-      </button>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <button type="submit" disabled={busy || !score} className="btn-primary w-full">
         {busy ? 'Gemmer…' : saved ? 'Gemt' : !score ? 'Vælg et resultat først' : mine ? 'Gem ændringer' : 'Gem mit gæt'}

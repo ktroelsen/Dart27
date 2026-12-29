@@ -4,6 +4,7 @@ import Layout from './components/Layout';
 import Admin from './pages/Admin';
 import Home from './pages/Home';
 import Join from './pages/Join';
+import Live from './pages/Live';
 import MatchPage from './pages/MatchPage';
 import PlayerPage from './pages/PlayerPage';
 import Players from './pages/Players';
@@ -21,6 +22,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="kamp/:id" element={<MatchPage />} />
+          <Route path="live" element={<Live />} />
           <Route path="traeet" element={<Tree />} />
           <Route path="stilling" element={<Standings />} />
           <Route path="spillere" element={<Players />} />

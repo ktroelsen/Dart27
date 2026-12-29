@@ -56,9 +56,9 @@ export type Player = {
 /** chances: match id → the chance of winning it (0–1). image: version of the uploaded picture. */
 export type PlayerView = { player: Player; image: number | null; chances: Record<string, number> };
 
-export type Points = { winner: number; score: number; over180: number; high: number; most180: number; nine: number; factor: number; total: number };
+export type Points = { winner: number; score: number; over180: number; high: number; most180: number; nine: number; total: number };
 export type GuessInput = {
-  winner: string; loserSets: number; over180: boolean | null; high: number | null; most180: Most | null; nineDarter: boolean | null; joker: boolean;
+  winner: string; loserSets: number; over180: boolean | null; high: number | null; most180: Most | null; nineDarter: boolean | null;
 };
 export type Guess = GuessInput & { by: string; winnerSets: number; points: Points | null };
 export type Stats = { t180A: number | null; t180B: number | null; high: number | null; nineDarter: boolean | null; source?: string | null; manual?: boolean };
@@ -71,7 +71,7 @@ export type Match = {
   /** Who can still end up on each side. */
   canA: string[]; canB: string[];
   startUtc: string; startKnown: boolean; no: number | null; setsA: number; setsB: number; sets: [number, number][];
-  avgA: number | null; avgB: number | null; done: boolean; manual: boolean; locked: boolean; line180: number; firstTo: number;
+  avgA: number | null; avgB: number | null; done: boolean; manual: boolean; locked: boolean; started: boolean; line180: number; firstTo: number;
   stats: Stats | null; prediction: Prediction | null;
   /** Your own, and everyone's once the match has locked; guessed is always everyone who has. */
   guesses: Guess[]; guessed: string[];

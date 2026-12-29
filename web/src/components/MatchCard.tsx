@@ -3,11 +3,10 @@ import { Link } from 'react-router';
 import type { Match } from '../api';
 import { useAuth } from '../auth';
 import { lastName, nameOf, playerOf, ROUNDS, sideName, startText } from '../format';
+import { isLive } from '../live';
 import { useGame } from '../state';
 import Avatar from './Avatar';
 import ChanceBar from './ChanceBar';
-
-export const isLive = (m: Match) => !m.done && m.locked && (m.setsA + m.setsB > 0 || m.sets.length > 0);
 
 export default function MatchCard({ m }: { m: Match }) {
   const s = useGame();
@@ -40,7 +39,7 @@ export default function MatchCard({ m }: { m: Match }) {
       {known && (
         <div className="mt-3 flex items-center gap-2 border-t border-line pt-3 text-sm">
           {mine ? (
-            <><Check className="h-4 w-4 text-accent" /> <span>Dit gæt: {lastName(nameOf(s, mine.winner))} {mine.winnerSets}–{mine.loserSets}{mine.joker && ' (joker)'}</span>
+            <><Check className="h-4 w-4 text-accent" /> <span>Dit gæt: {lastName(nameOf(s, mine.winner))} {mine.winnerSets}–{mine.loserSets}</span>
               {mine.points && <span className="ml-auto font-bold text-accent num">{mine.points.total} point</span>}</>
           ) : m.locked ? <><Lock className="h-4 w-4 text-muted" /> <span className="text-muted">Du nåede ikke at gætte</span></>
             : <><Pencil className="h-4 w-4 text-accent" /> <span className="font-semibold text-accent">Gæt kampen</span></>}

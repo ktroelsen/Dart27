@@ -1,4 +1,4 @@
-import { GitFork, Home, Shield, Trophy, Users, WifiOff, type LucideIcon } from 'lucide-react';
+import { GitFork, Home, Radio, Shield, Trophy, Users, WifiOff, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth';
@@ -8,6 +8,7 @@ import SettingsMenu from './SettingsMenu';
 
 const nav: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/', label: 'Kampe', icon: Home },
+  { to: '/live', label: 'Live', icon: Radio },
   { to: '/traeet', label: 'Træet', icon: GitFork },
   { to: '/stilling', label: 'Stilling', icon: Trophy },
   { to: '/spillere', label: 'Spillere', icon: Users },
@@ -68,7 +69,7 @@ export default function Layout() {
         </div>
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
         {nav.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}

@@ -6,7 +6,7 @@ namespace Dart27.Tests;
 
 public class ApiTests
 {
-    static object Guess(string winner) => new { winner, loserSets = 2, over180 = true, high = 120, most180 = "B", nineDarter = false, joker = false };
+    static object Guess(string winner) => new { winner, loserSets = 2, over180 = true, high = 120, most180 = "B", nineDarter = false };
     static JsonElement Match(JsonElement s, string id) => s.GetProperty("matches").EnumerateArray().Single(m => m.GetProperty("id").GetString() == id);
 
     [Fact]
@@ -40,6 +40,22 @@ public class ApiTests
         Assert.Equal(HttpStatusCode.OK, (await b.SendAsync(req)).StatusCode); // the lock alone is news
         Assert.Equal(1, Match(await Dart27Factory.State(b), "r16-5").GetProperty("guesses").GetArrayLength());
         Assert.Equal(HttpStatusCode.BadRequest, (await b.PutAsJsonAsync("/api/matches/r16-5/guess", Guess("gary-anderson"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Only_the_admin_starts_a_match_and_then_everyone_sees_the_guesses()
+    {
+        using var f = new Dart27Factory();
+        var a = await f.JoinedAsync("Anna");
+        var b = await f.JoinedAsync("Bo");
+        (await a.PutAsJsonAsync("/api/matches/r16-5/guess", Guess("gary-anderson"))).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Forbidden, (await a.PostAsync("/api/matches/r16-5/start", null)).StatusCode);
+        var admin = await f.AdminAsync();
+        (await admin.PostAsync("/api/matches/r16-5/start", null)).EnsureSuccessStatusCode();
+        Assert.Equal("Anna", Match(await Dart27Factory.State(b), "r16-5").GetProperty("guesses")[0].GetProperty("by").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, (await a.PutAsJsonAsync("/api/matches/r16-5/guess", Guess("daryl-gurney"))).StatusCode);
+        (await admin.DeleteAsync("/api/matches/r16-5/start")).EnsureSuccessStatusCode();
+        (await a.PutAsJsonAsync("/api/matches/r16-5/guess", Guess("daryl-gurney"))).EnsureSuccessStatusCode();
     }
 
     [Fact]

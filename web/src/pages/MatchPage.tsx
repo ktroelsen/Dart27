@@ -6,11 +6,12 @@ import AdminMatch from '../components/AdminMatch';
 import Avatar from '../components/Avatar';
 import Comments from '../components/Comments';
 import GuessForm from '../components/GuessForm';
-import Guesses from '../components/Guesses';
-import { isLive } from '../components/MatchCard';
+import Overview from '../components/Overview';
 import Path from '../components/Path';
 import PredictionPanel from '../components/PredictionPanel';
+import StartMatch from '../components/StartMatch';
 import { COUNTRIES, dayName, dec, left, playerOf, ROUNDS, sideName, startText } from '../format';
+import { isLive } from '../live';
 import { useGame } from '../state';
 import { useNow } from './Home';
 
@@ -63,13 +64,14 @@ export default function MatchPage() {
         ) : <p className="mt-4 text-center text-sm text-muted">180'ere og højeste lukning mangler, så de point er ikke givet endnu.</p>)}
       </div>
 
+      {known && user?.admin && !m.done && <div className="mt-4"><StartMatch m={m} /></div>}
       {known && !m.locked && (
         <Section title="Dit gæt">
-          <p className="mb-3 text-sm text-muted">Låser om {left(m.startUtc, now) ?? '0 min.'} De andre kan først se dit gæt bagefter.{m.guessed.length > 0 && ` Har gættet: ${m.guessed.join(', ')}.`}</p>
+          <p className="mb-3 text-sm text-muted">Låser, når kampen startes, og senest om {left(m.startUtc, now) ?? '0 min.'} De andre kan først se dit gæt bagefter.{m.guessed.length > 0 && ` Har gættet: ${m.guessed.join(', ')}.`}</p>
           <GuessForm key={m.id} m={m} />
         </Section>
       )}
-      {known && m.locked && <Section title="Vores gæt"><Guesses m={m} /></Section>}
+      {known && m.locked && <Section title="Vores gæt"><Overview m={m} /></Section>}
       {known && <Section title="Claudes forudsigelse"><PredictionPanel m={m} /></Section>}
       {known && <Section title="Turneringen indtil nu"><div className="grid gap-3 sm:grid-cols-2"><Path id={m.a!} title /><Path id={m.b!} title /></div></Section>}
       {known && user?.admin && <Section title="Admin"><AdminMatch key={`${m.id}-${m.setsA}-${m.setsB}-${m.done}-${JSON.stringify(m.stats)}`} m={m} /></Section>}

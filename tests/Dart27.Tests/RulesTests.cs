@@ -20,8 +20,8 @@ public class RulesTests
         Sync.ApplyWiki(g, Article());
         return g;
     }
-    static GuessInput Pick(string winner, int loser = 2, bool joker = false, int? high = null, bool? nine = null, bool? over = null, Most? most = null) =>
-        new(winner, loser, over, high, most, nine, joker);
+    static GuessInput Pick(string winner, int loser = 2, int? high = null, bool? nine = null, bool? over = null, Most? most = null) =>
+        new(winner, loser, over, high, most, nine);
 
     [Fact]
     public void Reads_every_match_in_the_article()
@@ -121,29 +121,42 @@ public class RulesTests
     }
 
     [Fact]
-    public void One_joker_a_day_and_it_moves_until_its_match_starts()
+    public void The_admin_starts_a_match_and_its_guesses_lock_at_once()
     {
         var g = Game();
-        Rules.SaveGuess(g, "KT", "r16-4", Pick("martin-schindler", joker: true), Before);
-        Rules.SaveGuess(g, "KT", "r16-3", Pick("luke-humphries", joker: true), Before);
-        Assert.Equal("r16-3", g.Guesses.Single(x => x.Joker).MatchId);
-        Rules.SaveGuess(g, "KT", "r16-4", Pick("martin-schindler", joker: true), Before);
-        Assert.Throws<RuleException>(() => Rules.SaveGuess(g, "KT", "r16-3", Pick("luke-humphries", joker: true), Last));
+        Rules.SaveGuess(g, "KT", "r16-5", Pick("gary-anderson"), Before);
+        Rules.Start(g, "r16-5", Before);
+        Assert.Throws<RuleException>(() => Rules.SaveGuess(g, "KT", "r16-5", Pick("daryl-gurney"), Before));
+        Sync.ApplyWiki(g, Article());
+        Assert.True(Draw.Find(g, "r16-5").Locked(Before));
+        Assert.Throws<RuleException>(() => Rules.Start(g, "qf-1", Before));
+        Rules.SetResult(g, "r16-4", 4, 3);
+        Assert.Throws<RuleException>(() => Rules.Start(g, "r16-4", Before));
     }
 
     [Fact]
-    public void Points_for_everything_right_doubled_by_the_joker()
+    public void A_guess_stored_with_the_old_joker_still_loads_and_counts_once()
+    {
+        var x = JsonSerializer.Deserialize<Guess>("""{"by":"A","matchId":"r16-5","winner":"gary-anderson","winnerSets":4,"loserSets":2,"joker":true}""", AppJson.Options)!;
+        var g = Game();
+        g.Guesses.Add(x);
+        Rules.SetResult(g, "r16-5", 2, 4);
+        Assert.Equal(6, Rules.Score(Draw.Find(g, "r16-5"), x, g.Guesses)!.Total);
+    }
+
+    [Fact]
+    public void Points_for_everything_right()
     {
         var g = Game();
-        Rules.SaveGuess(g, "A", "r16-5", Pick("gary-anderson", 2, true, 120, true, true, Most.B), Before);
-        Rules.SaveGuess(g, "B", "r16-5", Pick("daryl-gurney", 2, false, 150, false, false, Most.A), Before);
+        Rules.SaveGuess(g, "A", "r16-5", Pick("gary-anderson", 2, 120, true, true, Most.B), Before);
+        Rules.SaveGuess(g, "B", "r16-5", Pick("daryl-gurney", 2, 150, false, false, Most.A), Before);
         var m = Draw.Find(g, "r16-5");
         Assert.Null(Rules.Score(m, g.Guesses[0], g.Guesses));
         Rules.SetResult(g, "r16-5", 2, 4);
         // Without statistics only the result counts; the other bets wait.
-        Assert.Equal(12, Rules.Score(m, g.Guesses[0], g.Guesses)!.Total);
+        Assert.Equal(6, Rules.Score(m, g.Guesses[0], g.Guesses)!.Total);
         m.Stats = new() { T180A = 6, T180B = 9, High = 130, NineDarter = true };
-        Assert.Equal((3 + 3 + 2 + 2 + 1 + 10) * 2, Rules.Score(m, g.Guesses[0], g.Guesses)!.Total);
+        Assert.Equal(3 + 3 + 2 + 2 + 1 + 10, Rules.Score(m, g.Guesses[0], g.Guesses)!.Total);
         Assert.Equal(0, Rules.Score(m, g.Guesses[1], g.Guesses)!.Total);
         // Equally close: both get it.
         m.Stats.High = 135;
