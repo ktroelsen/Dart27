@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dart27.Api/Dart27.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dart27.Tests/Dart27.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,35 @@
+import { Bot } from 'lucide-react';
+import { useAuth } from '../auth';
+import { PageHeader } from '../components/Layout';
+import { useGame } from '../state';
+
+const RULES: [string, string][] = [
+  ['Vinder af kampen', '3'], ['Præcist sætresultat', '+3'], ["Over/under antal 180'ere", '2'], ['Tættest på højeste lukning', '2'],
+  ["Flest 180'ere", '1'], ['9-darter: rigtigt nej', '1'], ['9-darter: rigtigt ja', '10'], ['Joker, én pr. spilledag', '×2'],
+  ['Træet: kvartfinalist', '1'], ['Træet: semifinalist', '3'], ['Træet: finalist', '6'], ['Træet: verdensmester', '12'],
+];
+
+export default function Standings() {
+  const s = useGame();
+  const { user } = useAuth();
+  // Equal points share a place.
+  const place = (i: number) => s.table.findIndex((r) => r.points === s.table[i].points) + 1;
+  return (
+    <>
+      <PageHeader title="Stilling" sub="Kan I slå Claude?" />
+      <ol className="space-y-2">
+        {s.table.map((r, i) => (
+          <li key={r.name} className={`card flex items-center gap-4 p-4 ${r.name === user?.name ? 'ring-2 ring-accent' : ''}`}>
+            <span className={`w-8 text-center text-xl font-extrabold num ${['', 'text-gold', 'text-silver', 'text-bronze'][r.points ? place(i) : 0] ?? 'text-muted'}`}>{place(i)}</span>
+            <span className="min-w-0 flex-1"><span className="flex items-center gap-1.5 truncate font-bold">{r.name}{r.name === 'Claude' && <Bot className="h-4 w-4 text-muted" />}</span>
+              <span className="text-xs text-muted">{r.guesses} gæt · {r.winners} rigtige vindere · {r.exact} præcise{r.bracketPoints ? ` · ${r.bracketPoints} fra træet` : ''}</span></span>
+            <span className="text-2xl font-extrabold num">{r.points}</span>
+          </li>
+        ))}
+      </ol>
+      <h2 className="mt-10 mb-3 text-xl font-bold">Sådan får I point</h2>
+      <dl className="card divide-y divide-line">{RULES.map(([k, v]) => <div key={k} className="flex justify-between px-4 py-3 text-sm"><dt>{k}</dt><dd className="font-bold num">{v}</dd></div>)}</dl>
+      <p className="mt-3 text-sm text-muted">Gæt låser, når sessionen starter. Er to lige tæt på lukningen, får begge point. Claude gætter på samme vilkår og bruger aldrig joker.</p>
+    </>
+  );
+}

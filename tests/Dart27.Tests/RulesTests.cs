@@ -1,0 +1,198 @@
+using System.Text.Json;
+using Dart27.Api.Game;
+using Dart27.Api.Storage;
+
+namespace Dart27.Tests;
+
+public class RulesTests
+{
+    static readonly DateTimeOffset Before = new(2026, 12, 29, 22, 0, 0, TimeSpan.Zero);
+    static readonly DateTimeOffset During = new(2026, 12, 30, 12, 30, 0, TimeSpan.Zero);
+    static string File_(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, name));
+    static List<WikiMatch> Article() => Wiki.Parse(Draw.SeedText("schedule.txt"));
+    static Analysis RealAnalysis() => JsonSerializer.Deserialize<Analysis>(File_("analysis.json"), AppJson.Options)!;
+
+    static GameDoc Game()
+    {
+        var g = new GameDoc();
+        Sync.ApplyWiki(g, Article());
+        return g;
+    }
+    static GuessInput Pick(string winner, int loser = 2, bool joker = false, int? high = null, bool? nine = null, bool? over = null, Most? most = null) =>
+        new(winner, loser, over, high, most, nine, joker);
+
+    [Fact]
+    public void Reads_every_match_in_the_article()
+    {
+        var list = Article();
+        Assert.Equal(Enumerable.Range(1, 117), list.Select(w => w.No));
+        Assert.Equal(110, list.Count(w => w.Done));
+        var gurney = list.Single(w => w.No == 108);
+        Assert.Equal(("Gian van Veen", "Daryl Gurney", 3, 4, 94.83, 96.36), (gurney.A, gurney.B, gurney.SetsA, gurney.SetsB, gurney.AvgA, gurney.AvgB));
+        Assert.Equal(7, gurney.Sets.Count);
+        // A typo in the template ("||avg=") must not shift the cells.
+        Assert.Equal(("Kim Huybrechts", 86.93, 0, 3), (list[20].A, list[20].AvgA, list[20].SetsA, list[20].SetsB));
+        // Played, but without a total yet: three sets, not finished.
+        Assert.Equal((3, 0, false), (list[110].SetsA, list[110].SetsB, list[110].Done));
+        Assert.Equal(During, list.Single(w => w.No == 116).StartUtc);
+    }
+
+    [Fact]
+    public void The_article_fills_in_fixtures_and_the_winner_of_match_112()
+    {
+        var g = Game();
+        Assert.Equal(115, Draw.Find(g, "r16-7").No);
+        Assert.Null(Draw.Find(g, "r16-8").A);
+        var list = Article();
+        list[111] = list[111] with { SetsA = 2, SetsB = 4, Done = true };
+        Sync.ApplyWiki(g, list);
+        Assert.Equal("ryan-joyce", Draw.Find(g, "r16-8").A);
+    }
+
+    [Fact]
+    public void Swapped_sides_in_the_article_are_turned_round()
+    {
+        var g = Game();
+        var list = Article();
+        list[114] = new(115, During, "Cam Crabtree", "Alan Soutar", 1, 4, [[3, 1], [0, 3]], 90, 99, true);
+        Sync.ApplyWiki(g, list);
+        var m = Draw.Find(g, "r16-7");
+        Assert.Equal(("alan-soutar", 4, 1, 99d), (m.Winner, m.SetsA, m.SetsB, m.AvgA));
+        Assert.Equal([1, 3], m.Sets[0]);
+    }
+
+    [Fact]
+    public void Winners_move_on_through_the_fixed_bracket()
+    {
+        var g = Game();
+        Rules.SetResult(g, "r16-1", 4, 0);
+        Rules.SetResult(g, "r16-2", 1, 4);
+        Rules.SetResult(g, "qf-1", 5, 3);
+        Assert.Equal(("luke-littler", "rob-cross"), (Draw.Find(g, "qf-1").A, Draw.Find(g, "qf-1").B));
+        Assert.Equal("luke-littler", Draw.Find(g, "sf-1").A);
+        // A corrected result starts the matches after it over.
+        Rules.SetResult(g, "r16-1", 0, 4);
+        Assert.Equal("cor-dekker", Draw.Find(g, "qf-1").A);
+        Assert.False(Draw.Find(g, "qf-1").Done);
+        Assert.Null(Draw.Find(g, "sf-1").A);
+    }
+
+    [Fact]
+    public void A_typed_result_survives_the_sync()
+    {
+        var g = Game();
+        Rules.SetResult(g, "r16-4", 4, 3);
+        Sync.ApplyWiki(g, Article());
+        Assert.Equal("andrew-gilding", Draw.Find(g, "r16-4").Winner);
+        Rules.ClearResult(g, "r16-4");
+        Assert.False(Draw.Find(g, "r16-4").Done);
+    }
+
+    [Fact]
+    public void Guesses_lock_when_the_session_starts()
+    {
+        var g = Game();
+        Rules.SaveGuess(g, "KT", "r16-5", Pick("gary-anderson"), During.AddSeconds(-1));
+        Assert.Throws<RuleException>(() => Rules.SaveGuess(g, "KT", "r16-5", Pick("daryl-gurney"), During));
+        Assert.Throws<RuleException>(() => Rules.SaveGuess(g, "KT", "r16-5", Pick("luke-littler"), Before));
+        Assert.Throws<RuleException>(() => Rules.SaveGuess(g, "KT", "qf-1", Pick("luke-littler"), Before));
+        Assert.Equal("gary-anderson", Assert.Single(g.Guesses).Winner);
+    }
+
+    [Fact]
+    public void One_joker_a_day_and_it_moves_until_its_match_starts()
+    {
+        var g = Game();
+        Rules.SaveGuess(g, "KT", "r16-4", Pick("martin-schindler", joker: true), Before);
+        Rules.SaveGuess(g, "KT", "r16-3", Pick("luke-humphries", joker: true), Before);
+        Assert.Equal("r16-3", g.Guesses.Single(x => x.Joker).MatchId);
+        Rules.SaveGuess(g, "KT", "r16-4", Pick("martin-schindler", joker: true), Before);
+        Assert.Throws<RuleException>(() => Rules.SaveGuess(g, "KT", "r16-3", Pick("luke-humphries", joker: true), During));
+    }
+
+    [Fact]
+    public void Points_for_everything_right_doubled_by_the_joker()
+    {
+        var g = Game();
+        Rules.SaveGuess(g, "A", "r16-5", Pick("gary-anderson", 2, true, 120, true, true, Most.B), Before);
+        Rules.SaveGuess(g, "B", "r16-5", Pick("daryl-gurney", 2, false, 150, false, false, Most.A), Before);
+        var m = Draw.Find(g, "r16-5");
+        Assert.Null(Rules.Score(m, g.Guesses[0], g.Guesses));
+        Rules.SetResult(g, "r16-5", 2, 4);
+        // Without statistics only the result counts; the other bets wait.
+        Assert.Equal(12, Rules.Score(m, g.Guesses[0], g.Guesses)!.Total);
+        m.Stats = new() { T180A = 6, T180B = 9, High = 130, NineDarter = true };
+        Assert.Equal((3 + 3 + 2 + 2 + 1 + 10) * 2, Rules.Score(m, g.Guesses[0], g.Guesses)!.Total);
+        Assert.Equal(0, Rules.Score(m, g.Guesses[1], g.Guesses)!.Total);
+        // Equally close: both get it.
+        m.Stats.High = 135;
+        Assert.Equal(2, Rules.Score(m, g.Guesses[1], g.Guesses)!.High);
+    }
+
+    [Fact]
+    public void A_bracket_must_hang_together_and_gives_more_the_further_it_gets()
+    {
+        var g = Game();
+        var picks = RealAnalysis().Bracket;
+        Rules.SaveBracket(g, "KT", picks, Before);
+        Assert.Throws<RuleException>(() => Rules.SaveBracket(g, "KT", new() { ["r16-5"] = "gary-anderson", ["qf-3"] = "daryl-gurney" }, Before));
+        Assert.Throws<RuleException>(() => Rules.SaveBracket(g, "KT", picks, Draw.BracketLock));
+        var b = g.Brackets.Single();
+        Rules.SetResult(g, "r16-1", 4, 1);
+        Rules.SetResult(g, "r16-2", 0, 4);
+        Assert.Equal(0, Rules.Score(g, b)); // played before the game opened
+        Rules.SetResult(g, "r16-3", 4, 1);
+        Assert.Equal(1, Rules.Score(g, b));
+        Rules.SetResult(g, "qf-1", 5, 1);
+        Assert.Equal(4, Rules.Score(g, b));
+    }
+
+    [Fact]
+    public void Chances_add_up_to_one_in_every_match()
+    {
+        var g = Game();
+        Sync.ApplyAnalysis(g, RealAnalysis(), Before);
+        var c = Outlook.Compute(g);
+        foreach (var m in g.Matches)
+            Assert.Equal(1, c.Values.Sum(p => p.GetValueOrDefault(m.Id)), 2);
+        Assert.Equal(0.80, c["luke-humphries"]["r16-3"], 3);
+        Assert.InRange(c["luke-littler"]["f-1"], 0.35, 0.6);
+        Assert.True(c["luke-humphries"]["qf-2"] < 0.8);
+    }
+
+    [Fact]
+    public void Claude_plays_along_only_in_time_and_never_moves_a_line_people_guessed_on()
+    {
+        var a = RealAnalysis();
+        var g = Game();
+        Rules.SaveGuess(g, "KT", "r16-6", Pick("ross-smith", over: true), Before);
+        var line = Draw.Find(g, "r16-6").Line180;
+        g.Pending = new("r16-4", Before);
+        Sync.ApplyAnalysis(g, a, Before);
+        Assert.Equal(5, g.Guesses.Count(x => x.By == Rules.Claude));
+        Assert.Equal(line, Draw.Find(g, "r16-6").Line180);
+        Assert.Equal(14.5, Draw.Find(g, "r16-4").Line180);
+        Assert.Null(g.Pending);
+        Assert.Single(g.Brackets);
+
+        var late = Game();
+        Sync.ApplyAnalysis(late, a, During);
+        Assert.DoesNotContain(late.Guesses, x => x.MatchId == "r16-4");
+        Assert.Contains("r16-4", late.Predictions.Keys); // still worth reading
+        Assert.Empty(late.Brackets);
+    }
+
+    [Fact]
+    public void The_admins_statistics_beat_the_analysis()
+    {
+        var g = Game();
+        Rules.SetResult(g, "r16-4", 1, 4);
+        var a = new Analysis { Stats = { ["r16-4"] = new() { High = 121 }, ["r16-5"] = new() { High = 100 } } };
+        Sync.ApplyAnalysis(g, a, During);
+        Assert.Equal(121, Draw.Find(g, "r16-4").Stats!.High);
+        Assert.Null(Draw.Find(g, "r16-5").Stats); // not over yet
+        Draw.Find(g, "r16-4").Stats = new() { High = 124, Manual = true };
+        Sync.ApplyAnalysis(g, a, During);
+        Assert.Equal(124, Draw.Find(g, "r16-4").Stats!.High);
+    }
+}

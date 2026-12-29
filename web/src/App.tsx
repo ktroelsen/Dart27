@@ -1,0 +1,34 @@
+import { Navigate, Route, Routes } from 'react-router';
+import { useAuth } from './auth';
+import Layout from './components/Layout';
+import Admin from './pages/Admin';
+import Home from './pages/Home';
+import Join from './pages/Join';
+import MatchPage from './pages/MatchPage';
+import PlayerPage from './pages/PlayerPage';
+import Players from './pages/Players';
+import Standings from './pages/Standings';
+import Tree from './pages/Tree';
+import { StateProvider } from './state';
+
+export default function App() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Join />;
+  return (
+    <StateProvider>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="kamp/:id" element={<MatchPage />} />
+          <Route path="traeet" element={<Tree />} />
+          <Route path="stilling" element={<Standings />} />
+          <Route path="spillere" element={<Players />} />
+          <Route path="spiller/:id" element={<PlayerPage />} />
+          <Route path="admin" element={<Admin />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </StateProvider>
+  );
+}

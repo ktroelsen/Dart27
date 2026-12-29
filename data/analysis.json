@@ -1,0 +1,217 @@
+{
+  "strengths": {
+    "luke-littler": 2.3,
+    "luke-humphries": 1.8,
+    "gary-anderson": 1.3,
+    "michael-van-gerwen": 1.1,
+    "ross-smith": 1.0,
+    "rob-cross": 0.8,
+    "martin-schindler": 0.75,
+    "stephen-bunting": 0.65,
+    "beau-greaves": 0.35,
+    "dave-chisnall": 0.35,
+    "jermaine-wattimena": 0.35,
+    "ryan-joyce": 0.1,
+    "andrew-gilding": 0.0,
+    "daryl-gurney": -0.05,
+    "alan-soutar": -0.1,
+    "cam-crabtree": -0.3,
+    "cor-dekker": -0.4
+  },
+  "bracketAt": "2026-12-29T17:02:03Z",
+  "bracket": {
+    "r16-1": "luke-littler",
+    "r16-2": "rob-cross",
+    "r16-3": "luke-humphries",
+    "r16-4": "martin-schindler",
+    "r16-5": "gary-anderson",
+    "r16-6": "ross-smith",
+    "r16-7": "alan-soutar",
+    "r16-8": "michael-van-gerwen",
+    "qf-1": "luke-littler",
+    "qf-2": "luke-humphries",
+    "qf-3": "gary-anderson",
+    "qf-4": "michael-van-gerwen",
+    "sf-1": "luke-littler",
+    "sf-2": "gary-anderson",
+    "f-1": "luke-littler"
+  },
+  "predictions": {
+    "r16-3": {
+      "a": "luke-humphries",
+      "b": "jermaine-wattimena",
+      "at": "2026-12-29T17:02:03Z",
+      "winA": 0.8,
+      "setsA": 4,
+      "setsB": 2,
+      "expected180": 13.9,
+      "most180": "A",
+      "high": 132,
+      "nineChance": 0.02,
+      "summary": "Humphries er klar favorit, men Wattimena har før gjort livet surt for ham. Mit bud er, at hollænderen får et par sæt med.",
+      "reasons": [
+        "Humphries snittede 102,32 i 3. runde og vandt 4-0.",
+        "Prediction markets giver ham omkring 81 %, og bookmakerne ligger på odds 1,18.",
+        "Wattimenas bedste snit i turneringen er lavere, og han skal op på sit bedste for at følge med."
+      ],
+      "headToHead": "Wattimena vandt 10-4 ved EM i 2024 og 6-3 i begyndelsen af 2025 ifølge et tysk tipsmedie. En samlet statistik er ikke fundet.",
+      "formA": "Har endnu ikke tabt et sæt.",
+      "formB": "Slog Adam Gawlas 4-2 i 3. runde.",
+      "sources": [
+        {
+          "title": "Kalshi: Humphries – Wattimena",
+          "url": "https://kalshi.com/markets/kxdartsmatch/luke-humphries-vs-jermaine-wattimena/kxdartsmatch-26dec300740lhumjwat"
+        },
+        {
+          "title": "Wettfreunde: optakt",
+          "url": "https://wettfreunde.net/darts-tipps/humphries-wattimena-tipp-prognose-quoten-darts-wm-30-12-2026"
+        },
+        {
+          "title": "Wikipedia: PDC-VM 2027",
+          "url": "https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship"
+        }
+      ]
+    },
+    "r16-4": {
+      "a": "andrew-gilding",
+      "b": "martin-schindler",
+      "at": "2026-12-29T17:02:03Z",
+      "winA": 0.33,
+      "setsA": 2,
+      "setsB": 4,
+      "expected180": 14.6,
+      "most180": "B",
+      "high": 126,
+      "nineChance": 0.03,
+      "summary": "Schindler er i sit livs form og kastede en 9-darter i sidste runde. Men Gilding har vundet alle deres tidligere møder.",
+      "reasons": [
+        "Schindler snittede 98,98 mod Ratajski og slog et snit på 101,96.",
+        "Kalshi giver ham 69 %, og odds på 1,40 peger samme vej.",
+        "Gildings rolige tempo kan genere, og han har historikken med sig."
+      ],
+      "headToHead": "Gilding har vundet alle fem tidligere møder, men de har ikke mødtes siden marts 2023.",
+      "formA": "Slog Archie Self 4-2 med et snit på 96,64.",
+      "formB": "Slog Ratajski 4-2 med 9-darter undervejs.",
+      "sources": [
+        {
+          "title": "The Stats Zone: optakt",
+          "url": "https://www.thestatszone.com/andrew-gilding-vs-martin-schindler-preview-prediction-2026-27-pdc-world-darts-championship-fourth-round-258282"
+        },
+        {
+          "title": "Kalshi: Gilding – Schindler",
+          "url": "https://kalshi.com/markets/kxdartsmatch/andrew-gilding-vs-martin-schindler/kxdartsmatch-26dec300740agilmsch"
+        },
+        {
+          "title": "Scores24: forudsigelser",
+          "url": "https://scores24.live/en/articles/weekly-predictions/world-darts-championship-predictions-december-27-30-2026"
+        }
+      ]
+    },
+    "r16-5": {
+      "a": "daryl-gurney",
+      "b": "gary-anderson",
+      "at": "2026-12-29T17:02:03Z",
+      "winA": 0.21,
+      "setsA": 2,
+      "setsB": 4,
+      "expected180": 13.8,
+      "most180": "B",
+      "high": 130,
+      "nineChance": 0.03,
+      "summary": "Anderson ligner en mand, der kan gå hele vejen. Gurney har til gengæld netop vist, at han aldrig er ude af en kamp.",
+      "reasons": [
+        "Anderson snittede 103,23 mod Justin Hood og vandt fire sæt i træk.",
+        "Markedet giver ham omkring 80 %.",
+        "Gurney vandt ni af de sidste ti legs mod van Veen og bør kunne tage et par sæt."
+      ],
+      "headToHead": "Anderson vandt 4-1 ved VM i 2015. Gurney vandt 10-4 ved Players Championship Finals i 2015. Nyere møder er ikke fundet.",
+      "formA": "Slog 2.-seedede Gian van Veen 4-3 efter at have været bagud 1-3.",
+      "formB": "Slog Justin Hood 4-1 med turneringens højeste snit i 3. runde.",
+      "sources": [
+        {
+          "title": "The Stats Zone: optakt",
+          "url": "https://www.thestatszone.com/daryl-gurney-vs-gary-anderson-preview-prediction-2026-27-pdc-world-darts-championship-fourth-round-258288"
+        },
+        {
+          "title": "Kalshi: Gurney – Anderson",
+          "url": "https://kalshi.com/markets/kxdartsmatch/daryl-gurney-vs-gary-anderson/kxdartsmatch-26dec300740dgurgand"
+        },
+        {
+          "title": "Scores24: forudsigelser",
+          "url": "https://scores24.live/en/articles/weekly-predictions/world-darts-championship-predictions-december-27-30-2026"
+        }
+      ]
+    },
+    "r16-6": {
+      "a": "ross-smith",
+      "b": "stephen-bunting",
+      "at": "2026-12-29T17:02:03Z",
+      "winA": 0.57,
+      "setsA": 4,
+      "setsB": 3,
+      "expected180": 16.2,
+      "most180": "A",
+      "high": 128,
+      "nineChance": 0.03,
+      "summary": "Rundens mest lige kamp på papiret. Smith har haft det bedste år og er blandt dem med flest 180'ere, så han får et lille forspring.",
+      "reasons": [
+        "Smith har vundet både EM og World Series Finals i 2026.",
+        "Han snittede 102,92 i 3. runde, det næsthøjeste i runden.",
+        "Jeg fandt ingen aktuelle odds, så procenten er mit eget skøn og mere usikker end de andre."
+      ],
+      "headToHead": "En kilde siger, at Bunting har vundet 6 af de seneste 10 møder, senest 7-2 i august 2025.",
+      "formA": "Slog Niels Zonneveld 4-1.",
+      "formB": "Slog Raymond van Barneveld 4-1.",
+      "sources": [
+        {
+          "title": "Darts News: Smith og Bunting i 2026",
+          "url": "https://dartsnews.com/pdc/six-titles-or-popularity-should-ross-smith-take-stephen-buntings-premier-league-place"
+        },
+        {
+          "title": "Matchstat: indbyrdes opgør",
+          "url": "https://matchstat.com/predictions-tips/darts/smith-ross/bunting-stephen/68642/70916/"
+        },
+        {
+          "title": "Wikipedia: PDC-VM 2027",
+          "url": "https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship"
+        }
+      ]
+    },
+    "r16-7": {
+      "a": "alan-soutar",
+      "b": "cam-crabtree",
+      "at": "2026-12-29T17:02:03Z",
+      "winA": 0.56,
+      "setsA": 4,
+      "setsB": 3,
+      "expected180": 12.6,
+      "most180": "A",
+      "high": 120,
+      "nineChance": 0.01,
+      "summary": "Et åbent opgør mellem to, som få havde ventet her. Soutar har rutinen og det bedste snit i sidste runde.",
+      "reasons": [
+        "Soutar snittede 99,41 mod Springer, Crabtree 93,58 mod Leung.",
+        "Kalshi giver Soutar 53 %, og eksperter hælder også til ham.",
+        "Soutar kaster lidt flere 180'ere pr. leg: 0,27 mod 0,22."
+      ],
+      "headToHead": "Ingen tidligere møder fundet.",
+      "formA": "Slog Niko Springer 4-1.",
+      "formB": "Slog Man Lok Leung 4-2 med syv 180'ere.",
+      "sources": [
+        {
+          "title": "The Stats Zone: optakt",
+          "url": "https://www.thestatszone.com/alan-soutar-vs-cam-crabtree-preview-prediction-2026-27-pdc-world-darts-championship-fourth-round-258276"
+        },
+        {
+          "title": "Flashscore: statistik",
+          "url": "https://www.flashscore.com/match/darts/crabtree-cameron-KQt8l5u6/soutar-alan-0lKCTRWo/"
+        },
+        {
+          "title": "Kalshi: Soutar – Crabtree",
+          "url": "https://kalshi.com/markets/kxdartsmatch/alan-soutar-vs-cameron-crabtree/kxdartsmatch-26dec300740asouccra"
+        }
+      ]
+    }
+  },
+  "stats": {}
+}

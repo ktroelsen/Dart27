@@ -1,0 +1,30 @@
+import { expect, test } from 'vitest';
+import type { Match } from './api';
+import { next, options, pick } from './bracket';
+import { age, dayName, left, time } from './format';
+
+test('the bracket: who meets whom', () => {
+  expect(next('r16-3')).toEqual({ id: 'qf-2', side: 'a' });
+  expect(next('qf-4')).toEqual({ id: 'sf-2', side: 'b' });
+  expect(next('sf-1')).toEqual({ id: 'f-1', side: 'a' });
+  expect(next('f-1')).toBeNull();
+});
+test('changing a pick removes the old winner further on, and only him', () => {
+  const before = { 'r16-1': 'a', 'r16-2': 'c', 'qf-1': 'a', 'sf-1': 'a', 'f-1': 'z' };
+  expect(pick(before, 'r16-1', 'b')).toEqual({ 'r16-1': 'b', 'r16-2': 'c', 'f-1': 'z' });
+  expect(pick(before, 'r16-2', 'd')).toEqual({ ...before, 'r16-2': 'd' });
+});
+test('a real winner beats the pick', () => {
+  const m = (id: string, x: Partial<Match> = {}) => ({ id, a: null, b: null, canA: [], canB: [], done: false, setsA: 0, setsB: 0, ...x }) as unknown as Match;
+  const all = [m('r16-1', { a: 'a', b: 'b', done: true, setsA: 1, setsB: 4 }), m('r16-2', { a: 'c', b: 'd' }), m('qf-1')];
+  expect(options(all[2], all, { 'r16-1': 'a', 'r16-2': 'c' })).toEqual([['b'], ['c']]);
+});
+test('danish time and countdown', () => {
+  const now = new Date('2026-12-29T22:30:00Z');
+  expect(time('2026-12-30T12:30:00Z').replace(':', '.')).toBe('13.30');
+  expect(dayName('2026-12-30T12:30:00Z', now)).toBe('I morgen');
+  expect(dayName('2027-01-01T12:30:00Z', now)).toMatch(/^Fredag (den )?1\. januar$/);
+  expect(left('2026-12-30T12:30:00Z', now)).toBe('14 t. 0 min.');
+  expect(left('2026-12-29T22:00:00Z', now)).toBeNull();
+  expect(age('1970-12-22', now)).toBe(56);
+});
