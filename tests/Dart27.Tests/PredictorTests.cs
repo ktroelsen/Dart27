@@ -13,6 +13,7 @@ public class PredictorTests
         public string? Prompt { get; private set; }
         public bool Configured => true;
         public Task<string> AskAsync(string prompt, CancellationToken ct) { Prompt = prompt; return Task.FromResult(answer(prompt)); }
+        public Task<string> ReadAsync(string prompt, byte[] image, string mediaType, CancellationToken ct) => AskAsync(prompt, ct);
     }
 
     static string Prediction(int a, int b) => $$"""
@@ -59,6 +60,42 @@ public class PredictorTests
         var (state, match) = await AskAsync(new(_ => Prediction(a, b)), "r16-5");
         Assert.Equal(JsonValueKind.Null, match.GetProperty("prediction").ValueKind);
         Assert.Equal("r16-5", state.GetProperty("predictError").GetProperty("matchId").GetString());
+    }
+
+    static async Task<HttpResponseMessage> ReadAsync(string answer, byte[] image)
+    {
+        using var f = new Dart27Factory();
+        using var host = f.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<IClaude>(new FakeClaude(_ => answer))));
+        var c = host.CreateClient();
+        (await c.PostAsJsonAsync("/api/auth/join", new { name = "Dommer" })).EnsureSuccessStatusCode();
+        Assert.Equal(System.Net.HttpStatusCode.Forbidden, (await c.PostAsync("/api/matches/r16-5/screenshot", new ByteArrayContent(image))).StatusCode);
+        (await c.PostAsJsonAsync("/api/auth/admin", new { code = Dart27Factory.AdminCode })).EnsureSuccessStatusCode();
+        var res = await c.PostAsync("/api/matches/r16-5/screenshot", new ByteArrayContent(image));
+        var match = (await Dart27Factory.State(c)).GetProperty("matches").EnumerateArray().Single(m => m.GetProperty("id").GetString() == "r16-5");
+        Assert.False(match.GetProperty("done").GetBoolean()); // reading saves nothing
+        return res;
+    }
+
+    static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0, 0];
+
+    [Fact]
+    public async Task A_screenshot_is_read_and_impossible_numbers_are_left_out()
+    {
+        var res = await ReadAsync("""{"sameMatch":true,"players":"Gurney D. - Anderson G.","finished":true,"setsA":1,"setsB":4,"t180A":8,"t180B":5,"high":171}""", Jpeg);
+        var x = (await res.Content.ReadFromJsonAsync<Screenshot>())!;
+        Assert.Equal((true, 1, 4, 8, 5, null), (x.Finished, x.SetsA, x.SetsB, x.T180A, x.T180B, x.High));
+        // Still being played: no result to fill in.
+        res = await ReadAsync("""{"sameMatch":true,"players":null,"finished":false,"setsA":1,"setsB":2,"t180A":3,"t180B":2,"high":90}""", Jpeg);
+        Assert.Null((await res.Content.ReadFromJsonAsync<Screenshot>())!.SetsA);
+    }
+
+    [Fact]
+    public async Task A_screenshot_of_another_match_or_no_picture_is_refused()
+    {
+        var res = await ReadAsync("""{"sameMatch":false,"players":"Bunting S. - van Barneveld R.","finished":true,"setsA":4,"setsB":1,"t180A":8,"t180B":5,"high":131}""", Jpeg);
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Contains("van Barneveld", await res.Content.ReadAsStringAsync());
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, (await ReadAsync("{}", [1, 2, 3])).StatusCode);
     }
 
     [Fact]

@@ -66,7 +66,8 @@ public class ApiTests
         (await a.PutAsJsonAsync("/api/matches/r16-5/guess", Guess("gary-anderson"))).EnsureSuccessStatusCode();
         var admin = await f.AdminAsync();
         (await admin.PutAsJsonAsync("/api/matches/r16-5/result", new { setsA = 2, setsB = 4 })).EnsureSuccessStatusCode();
-        var res = await admin.PutAsJsonAsync("/api/matches/r16-5/stats", new { t180A = 5, t180B = 10, high = 121, nineDarter = false });
+        // Result and statistics can also come in one go, as after a screenshot.
+        var res = await admin.PutAsJsonAsync("/api/matches/r16-5/result", new { setsA = 2, setsB = 4, stats = new { t180A = 5, t180B = 10, high = 121, nineDarter = false } });
         res.EnsureSuccessStatusCode();
         var top = (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("table")[0];
         Assert.Equal(("Anna", 11), (top.GetProperty("name").GetString(), top.GetProperty("points").GetInt32()));

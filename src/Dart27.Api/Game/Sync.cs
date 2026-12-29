@@ -174,9 +174,15 @@ public class Sync(IHttpClientFactory http, JsonDoc<GameDoc> doc, IConfiguration 
         }
         foreach (var (id, s) in a.Stats)
         {
-            if (g.Matches.FirstOrDefault(m => m.Id == id) is not { Done: true } m || m.Stats?.Manual == true) continue;
-            // A number once found is not lost because a later answer lacks it.
-            m.Stats = new() { T180A = s.T180A ?? m.Stats?.T180A, T180B = s.T180B ?? m.Stats?.T180B, High = s.High ?? m.Stats?.High, NineDarter = s.NineDarter ?? m.Stats?.NineDarter, Source = s.Source ?? m.Stats?.Source };
+            if (g.Matches.FirstOrDefault(m => m.Id == id) is not { Done: true } m) continue;
+            // A number once found is not lost because a later answer lacks it, and the admin's own are never replaced, only added to.
+            var old = m.Stats;
+            var (first, then) = old is { Manual: true } ? (old, s) : (s, old);
+            m.Stats = new()
+            {
+                T180A = first.T180A ?? then?.T180A, T180B = first.T180B ?? then?.T180B, High = first.High ?? then?.High,
+                NineDarter = first.NineDarter ?? then?.NineDarter, Source = first.Source ?? then?.Source, Manual = old?.Manual ?? false,
+            };
             if (g.Pending?.MatchId == id) g.Pending = null;
         }
         if (a.Bracket.Count > 0 && a.BracketAt < Draw.BracketLock && now < Draw.BracketLock && g.Brackets.All(b => b.By != Rules.Claude))

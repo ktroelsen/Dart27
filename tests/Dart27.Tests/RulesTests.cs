@@ -258,5 +258,8 @@ public class RulesTests
         Draw.Find(g, "r16-4").Stats = new() { High = 124, Manual = true };
         Sync.ApplyAnalysis(g, a, During);
         Assert.Equal(124, Draw.Find(g, "r16-4").Stats!.High);
+        a.Stats["r16-4"].NineDarter = false; // a gap the admin left is filled
+        Sync.ApplyAnalysis(g, a, During);
+        Assert.Equal((124, false, true), (Draw.Find(g, "r16-4").Stats!.High, Draw.Find(g, "r16-4").Stats!.NineDarter, Draw.Find(g, "r16-4").Stats!.Manual));
     }
 }

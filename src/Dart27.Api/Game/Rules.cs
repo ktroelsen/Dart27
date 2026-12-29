@@ -105,6 +105,16 @@ public static class Rules
         Draw.Advance(g);
     }
 
+    public static void SetStats(GameDoc g, string id, Stats s)
+    {
+        if (s.T180A is < 0 or > 99 || s.T180B is < 0 or > 99 || s.High is < 2 or > 170) throw new RuleException("Tjek tallene igen.");
+        var m = Draw.Find(g, id);
+        if (!m.Done) throw new RuleException("Kampen er ikke slut endnu.");
+        s.Manual = true;
+        s.Source = "Tastet ind";
+        m.Stats = s;
+    }
+
     /// <summary>Back to what Wikipedia says; the next sync fills it in.</summary>
     public static void ClearResult(GameDoc g, string id)
     {

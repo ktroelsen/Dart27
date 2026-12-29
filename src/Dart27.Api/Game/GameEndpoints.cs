@@ -58,17 +58,28 @@ public static class GameEndpoints
 
         admin.MapPost("/matches/{id}/start", (string id, Ctx c) => c.Change((g, now) => Rules.Start(g, id, now)));
         admin.MapDelete("/matches/{id}/start", (string id, Ctx c) => c.Change((g, _) => Draw.Find(g, id).StartedAt = null));
-        admin.MapPut("/matches/{id}/result", (string id, ResultInput body, Ctx c) => c.Change((g, _) => Rules.SetResult(g, id, body.SetsA, body.SetsB)));
-        admin.MapDelete("/matches/{id}/result", (string id, Ctx c) => c.Change((g, _) => Rules.ClearResult(g, id)));
-        admin.MapPut("/matches/{id}/stats", (string id, Stats body, Ctx c) => c.Change((g, _) =>
+        admin.MapPut("/matches/{id}/result", (string id, ResultInput body, Ctx c) => c.Change((g, _) =>
         {
-            if (body.T180A is < 0 or > 99 || body.T180B is < 0 or > 99 || body.High is < 2 or > 170) throw new RuleException("Tjek tallene igen.");
-            var m = Draw.Find(g, id);
-            if (!m.Done) throw new RuleException("Kampen er ikke slut endnu.");
-            body.Manual = true;
-            body.Source = "Tastet ind";
-            m.Stats = body;
+            Rules.SetResult(g, id, body.SetsA, body.SetsB);
+            if (body.Stats is { } s) Rules.SetStats(g, id, s);
         }));
+        admin.MapDelete("/matches/{id}/result", (string id, Ctx c) => c.Change((g, _) => Rules.ClearResult(g, id)));
+        admin.MapPut("/matches/{id}/stats", (string id, Stats body, Ctx c) => c.Change((g, _) => Rules.SetStats(g, id, body)));
+
+        // A screenshot of the match's statistics: Claude reads the numbers, and the admin saves them with the calls above.
+        admin.MapPost("/matches/{id}/screenshot", async (string id, HttpRequest req, JsonDoc<GameDoc> doc, Predictor predictor, CancellationToken ct) =>
+        {
+            if (!predictor.Configured) return Results.Problem("Det kræver ANTHROPIC_API_KEY på serveren.", statusCode: 400);
+            var g = await doc.ReadAsync(ct);
+            if (g.Matches.Find(m => m.Id == id) is not { A: not null, B: not null } match) return Results.NotFound();
+            if (req.ContentLength is null or > Images.MaxBytes) return Results.Problem("Billedet er for stort.", statusCode: 413);
+            using var ms = new MemoryStream();
+            await req.Body.CopyToAsync(ms, ct);
+            var bytes = ms.ToArray();
+            if (Images.TypeOf(bytes) is not { } type) return Results.Problem("Det er ikke et billede (PNG, JPG eller WebP).", statusCode: 400);
+            try { return Results.Ok(await predictor.ReadAsync(match, bytes, type, ct)); }
+            catch (RuleException ex) { return Results.Problem(ex.Message, statusCode: 400); }
+        });
 
         admin.MapPost("/sync", async (Sync sync, Ctx c, CancellationToken ct) =>
         {
@@ -183,4 +194,4 @@ public class Ctx(HttpContext http, JsonDoc<GameDoc> doc, TimeProvider clock, ICo
 
 public record BracketInput(Dictionary<string, string>? Picks);
 public record CommentInput(string? MatchId, string? Text);
-public record ResultInput(int SetsA, int SetsB);
+public record ResultInput(int SetsA, int SetsB, Stats? Stats = null);

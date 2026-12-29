@@ -62,6 +62,8 @@ export type GuessInput = {
 };
 export type Guess = GuessInput & { by: string; winnerSets: number; points: Points | null };
 export type Stats = { t180A: number | null; t180B: number | null; high: number | null; nineDarter: boolean | null; source?: string | null; manual?: boolean };
+/** What Claude read on a screenshot; saved only when the admin says so. */
+export type Screenshot = { finished: boolean; setsA: number | null; setsB: number | null; t180A: number | null; t180B: number | null; high: number | null };
 export type Prediction = {
   at: string; winA: number; setsA: number; setsB: number; expected180: number; most180: Most; high: number; nineChance: number;
   summary: string; reasons: string[]; headToHead: string | null; formA: string | null; formB: string | null; sources: { title: string; url: string }[];
