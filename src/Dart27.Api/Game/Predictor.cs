@@ -144,6 +144,9 @@ public class Predictor(IClaude claude, JsonDoc<GameDoc> doc, TimeProvider clock,
             ? $"""
               Find statistikken fra den spillede kamp {a} (A) mod {b} (B), der endte {m.SetsA}-{m.SetsB} i sæt:
               180'ere for hver spiller, kampens højeste lukning, og om der blev kastet en 9-darter.
+              Prøv først kampens statistik på Flashscore (flashscore.dk eller flashscore.com, dart, PDC World Championship):
+              "180 kastet" og "Højeste checkout", hvor det største af de to tal er kampens højeste lukning.
+              Kan siden ikke læses, så søg andre steder, fx Sporting Life, PDC, Darts Orakel eller kampreferater.
               Brug kun tal, du har set for netop den kamp ved dette VM. Ellers null. Skriv kildens navn i source.
               Svar med stats, og sæt prediction til null.
               """

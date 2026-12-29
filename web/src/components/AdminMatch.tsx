@@ -36,6 +36,7 @@ export default function AdminMatch({ m }: { m: Match }) {
       </div>
       {m.done && (
         <div>
+          <p className="mb-3 text-sm text-muted">Tallene står på <a href="https://www.flashscore.dk/dart/" target="_blank" rel="noreferrer" className="font-semibold text-accent underline">Flashscore</a> under kampens Statistikker: <b>180 kastet</b> og <b>Højeste checkout</b> (tag det største af de to tal).</p>
           <div className="grid grid-cols-2 gap-3">
             {num(`180'ere, ${na}`, ta, setTa)}{num(`180'ere, ${nb}`, tb, setTb)}{num('Højeste lukning', high, setHigh)}
             <label className="block text-sm"><span className="mb-1 block text-muted">9-darter</span>
