@@ -5,6 +5,7 @@ import { useAuth } from '../auth';
 import { options, pick, possible } from '../bracket';
 import Avatar from '../components/Avatar';
 import { PageHeader } from '../components/Layout';
+import Seed from '../components/Seed';
 import { dayName, lastName, left, nameOf, pct, playerOf, ROUNDS, startText, time } from '../format';
 import { useGame, useStateCtx } from '../state';
 import { useNow } from './Home';
@@ -72,7 +73,7 @@ export default function Tree() {
                             {sep && <p className={`px-2 text-xs text-muted ${side === 1 ? 'mt-1 border-t border-line pt-2 font-semibold' : ''}`}>{sep}</p>}
                             <button disabled={!mine || m.done} aria-pressed={chosen} onClick={() => setDraft(pick(effective, m.id, id))}
                               className={`flex min-h-11 w-full items-center gap-2 rounded-xl px-2 text-left text-sm ${chosen ? 'font-bold' : 'font-medium'} ${tone || (mine && !m.done ? 'hover:bg-soft' : '')} ${w && w !== id ? 'line-through opacity-60' : ''}`}>
-                              <Avatar p={playerOf(s, id)} size="sm" /><span className="min-w-0 flex-1 truncate">{lastName(nameOf(s, id))}</span>
+                              <Avatar p={playerOf(s, id)} size="sm" /><span className="min-w-0 flex-1 truncate">{lastName(nameOf(s, id))}<Seed p={playerOf(s, id)} /></span>
                             </button>
                           </Fragment>);
                         }))}

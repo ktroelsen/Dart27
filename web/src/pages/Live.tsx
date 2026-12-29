@@ -2,8 +2,9 @@ import { Link } from 'react-router';
 import type { Match } from '../api';
 import { PageHeader } from '../components/Layout';
 import Overview from '../components/Overview';
+import Seed from '../components/Seed';
 import StartMatch from '../components/StartMatch';
-import { dayName, left, sideName, startText } from '../format';
+import { dayName, left, playerOf, sideName, startText } from '../format';
 import { isLive } from '../live';
 import { useGame } from '../state';
 import { byStart, useNow } from './Home';
@@ -39,7 +40,7 @@ function Board({ m }: { m: Match }) {
       <Link to={`/kamp/${m.id}`} className="card block p-4 text-center">
         <p className="mb-2 text-sm font-semibold text-muted">{m.done ? 'Seneste kamp, slut' : isLive(m) ? <span className="text-live">I gang</span> : 'Gættene er låst'} · først til {m.firstTo} sæt</p>
         <h2 className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 leading-tight font-bold">
-          <span className="text-side-a">{sideName(s, m, 'a')}</span><span className="text-4xl font-extrabold num">{m.setsA}–{m.setsB}</span><span className="text-side-b">{sideName(s, m, 'b')}</span>
+          <span className="text-side-a">{sideName(s, m, 'a')}<Seed p={playerOf(s, m.a)} /></span><span className="text-4xl font-extrabold num">{m.setsA}–{m.setsB}</span><span className="text-side-b">{sideName(s, m, 'b')}<Seed p={playerOf(s, m.b)} /></span>
         </h2>
       </Link>
       <Overview m={m} />

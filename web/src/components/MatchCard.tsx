@@ -7,6 +7,7 @@ import { isLive } from '../live';
 import { useGame } from '../state';
 import Avatar from './Avatar';
 import ChanceBar from './ChanceBar';
+import Seed from './Seed';
 
 export default function MatchCard({ m }: { m: Match }) {
   const s = useGame();
@@ -29,7 +30,7 @@ export default function MatchCard({ m }: { m: Match }) {
           return (
             <div key={side} className={`flex min-w-0 flex-col items-center gap-2 text-center ${side === 'b' ? 'order-3' : ''} ${m.done && !won ? 'opacity-60' : ''}`}>
               <Avatar p={playerOf(s, m[side])} side={side} />
-              <span className={`text-sm leading-tight ${won ? 'font-bold' : 'font-semibold'}`}>{sideName(s, m, side)}</span>
+              <span className={`text-sm leading-tight ${won ? 'font-bold' : 'font-semibold'}`}>{sideName(s, m, side)}<Seed p={playerOf(s, m[side])} /></span>
             </div>
           );
         })}
