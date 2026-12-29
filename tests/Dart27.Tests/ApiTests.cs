@@ -69,7 +69,7 @@ public class ApiTests
         var res = await admin.PutAsJsonAsync("/api/matches/r16-5/stats", new { t180A = 5, t180B = 10, high = 121, nineDarter = false });
         res.EnsureSuccessStatusCode();
         var top = (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("table")[0];
-        Assert.Equal(("Anna", 12), (top.GetProperty("name").GetString(), top.GetProperty("points").GetInt32()));
+        Assert.Equal(("Anna", 11), (top.GetProperty("name").GetString(), top.GetProperty("points").GetInt32()));
     }
 
     [Fact]

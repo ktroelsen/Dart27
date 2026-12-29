@@ -141,7 +141,7 @@ public class RulesTests
         var g = Game();
         g.Guesses.Add(x);
         Rules.SetResult(g, "r16-5", 2, 4);
-        Assert.Equal(6, Rules.Score(Draw.Find(g, "r16-5"), x, g.Guesses)!.Total);
+        Assert.Equal(5, Rules.Score(Draw.Find(g, "r16-5"), x, g.Guesses)!.Total);
     }
 
     [Fact]
@@ -154,9 +154,9 @@ public class RulesTests
         Assert.Null(Rules.Score(m, g.Guesses[0], g.Guesses));
         Rules.SetResult(g, "r16-5", 2, 4);
         // Without statistics only the result counts; the other bets wait.
-        Assert.Equal(6, Rules.Score(m, g.Guesses[0], g.Guesses)!.Total);
+        Assert.Equal(5, Rules.Score(m, g.Guesses[0], g.Guesses)!.Total);
         m.Stats = new() { T180A = 6, T180B = 9, High = 130, NineDarter = true };
-        Assert.Equal(3 + 3 + 2 + 2 + 1 + 10, Rules.Score(m, g.Guesses[0], g.Guesses)!.Total);
+        Assert.Equal(3 + 2 + 2 + 2 + 1 + 10, Rules.Score(m, g.Guesses[0], g.Guesses)!.Total);
         Assert.Equal(0, Rules.Score(m, g.Guesses[1], g.Guesses)!.Total);
         // Equally close: both get it.
         m.Stats.High = 135;

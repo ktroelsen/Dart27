@@ -55,7 +55,7 @@ export default function GuessForm({ m }: { m: Match }) {
 
   return (
     <form onSubmit={submit} className="card space-y-6 p-5">
-      <Row title="Hvem vinder, og hvor meget?" points="+3 for præcist">
+      <Row title="Hvem vinder, og hvor meget?" points="+2 for præcist">
         <div className="grid grid-cols-2 gap-3">
           {([[m.a!, a, 'text-side-a', m.winPointsA], [m.b!, b, 'text-side-b', m.winPointsB]] as const).map(([id, name, color, worth]) => (
             <div key={id}>

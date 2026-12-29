@@ -81,7 +81,7 @@ public static class Rules
             if (Math.Abs(mine - h) == best) high = 2;
         }
         if (s?.NineDarter is { } n && x.NineDarter == n) nine = n ? 10 : 1;
-        return new(right ? m.WinPoints(winner == m.A) : 0, exact ? 3 : 0, over, high, most, nine);
+        return new(right ? m.WinPoints(winner == m.A) : 0, exact ? 2 : 0, over, high, most, nine);
     }
 
     /// <summary>The admin says the match has begun: guesses lock at once, whatever the expected time.</summary>
