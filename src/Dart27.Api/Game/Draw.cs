@@ -4,7 +4,7 @@ using Dart27.Api.Storage;
 
 namespace Dart27.Api.Game;
 
-// The fixed bracket from the last 16 to the final. The draw was made on 30 November, so who meets whom
+// The fixed bracket from the last 16 to the final, plus the one match of round 3 still to play when the game opened. The draw was made on 30 November, so who meets whom
 // is known all the way: winners of r16-1 and r16-2 meet in qf-1, qf-1 and qf-2 in sf-1, and so on.
 public static class Draw
 {
@@ -18,8 +18,8 @@ public static class Draw
     /// <summary>These two were played before the game opened, so they give no bracket points to anyone.</summary>
     public static readonly string[] NoBracketPoints = ["r16-1", "r16-2"];
 
-    public static int FirstTo(Round r) => r switch { Round.R16 => 4, Round.QF => 5, Round.SF => 6, _ => 7 };
-    static double Line(Round r) => r switch { Round.R16 => 13.5, Round.QF => 17.5, Round.SF => 21.5, _ => 25.5 };
+    public static int FirstTo(Round r) => r switch { Round.R32 or Round.R16 => 4, Round.QF => 5, Round.SF => 6, _ => 7 };
+    static double Line(Round r) => r switch { Round.R32 or Round.R16 => 13.5, Round.QF => 17.5, Round.SF => 21.5, _ => 25.5 };
 
     public static List<Match> NewMatches()
     {
@@ -27,6 +27,7 @@ public static class Draw
             new() { Id = id, Round = r, Index = i, A = a, B = b, StartUtc = start, StartKnown = known, No = no, Line180 = Line(r) };
         return
         [
+            M("r32-1", Round.R32, 0, "michael-van-gerwen", "ryan-joyce", Tue29Eve.AddMinutes(15), true, 112),
             M("r16-1", Round.R16, 0, "luke-littler", "cor-dekker", Tue29Eve, true, 114),
             M("r16-2", Round.R16, 1, "beau-greaves", "rob-cross", Tue29Eve, true, 113),
             M("r16-3", Round.R16, 2, "luke-humphries", "jermaine-wattimena", Wed30Eve, true),
@@ -34,7 +35,7 @@ public static class Draw
             M("r16-5", Round.R16, 4, "daryl-gurney", "gary-anderson", Wed30Noon, true, 117),
             M("r16-6", Round.R16, 5, "ross-smith", "stephen-bunting", Wed30Eve, true),
             M("r16-7", Round.R16, 6, "alan-soutar", "cam-crabtree", Wed30Noon, true, 115),
-            // A is the winner of van Gerwen – Joyce (match 112), filled in by the sync or the admin.
+            // A is the winner of r32-1.
             M("r16-8", Round.R16, 7, null, "dave-chisnall", Wed30Eve, true),
             M("qf-1", Round.QF, 0, null, null, Utc(1, 1, 12, 30)),
             M("qf-2", Round.QF, 1, null, null, Utc(1, 1, 12, 30)),
@@ -46,21 +47,22 @@ public static class Draw
         ];
     }
 
-    /// <summary>The two matches whose winners meet in this one; null for the last 16.</summary>
-    public static (string A, string B)? Feeders(Match m) => m.Round switch
+    /// <summary>The matches whose winners meet in this one; null for a side that the draw filled in.</summary>
+    public static (string? A, string? B) Feeders(Match m) => m.Round switch
     {
         Round.QF => ($"r16-{2 * m.Index + 1}", $"r16-{2 * m.Index + 2}"),
         Round.SF => ($"qf-{2 * m.Index + 1}", $"qf-{2 * m.Index + 2}"),
         Round.F => ("sf-1", "sf-2"),
-        _ => null,
+        Round.R16 when m.Index == 7 => ("r32-1", null),
+        _ => (null, null),
     };
 
     /// <summary>Who can still be in each side of a match: known players, else both sides of the feeder.</summary>
     public static HashSet<string> Candidates(GameDoc g, Match m, bool sideA)
     {
         if ((sideA ? m.A : m.B) is { } known) return [known];
-        if (Feeders(m) is not { } f) return ["michael-van-gerwen", "ryan-joyce"];
-        var from = Find(g, sideA ? f.A : f.B);
+        var f = Feeders(m);
+        var from = Find(g, (sideA ? f.A : f.B)!);
         return from.Winner is { } w ? [w] : [.. Candidates(g, from, true), .. Candidates(g, from, false)];
     }
 
@@ -70,13 +72,18 @@ public static class Draw
     /// <summary>Moves winners on. A match whose players change starts over (a corrected result before it).</summary>
     public static void Advance(GameDoc g)
     {
-        if (g.Matches.Count == 0) g.Matches = NewMatches();
-        foreach (var m in g.Matches.Where(m => m.Round != Round.R16).OrderBy(m => m.Round))
+        // Also adds a match that a stored game from an older version does not have.
+        if (g.Matches.Count < 16) g.Matches = [.. NewMatches().Select(n => g.Matches.Find(m => m.Id == n.Id) ?? n)];
+        foreach (var m in g.Matches.OrderBy(m => m.Round))
         {
-            var f = Feeders(m)!.Value;
-            Put(m, Find(g, f.A).Winner, Find(g, f.B).Winner);
+            var f = Feeders(m);
+            Put(m, f.A is null ? m.A : Find(g, f.A).Winner, f.B is null ? m.B : Find(g, f.B).Winner);
         }
     }
+
+    /// <summary>The first match starts 15 minutes into the session and the rest follow 90 minutes apart, as the TV times do.</summary>
+    public static DateTimeOffset StartOf(WikiMatch w, List<WikiMatch> all) =>
+        w.StartUtc.AddMinutes(15 + 90 * all.Count(o => o.StartUtc == w.StartUtc && o.No < w.No));
 
     public static void Put(Match m, string? a, string? b)
     {

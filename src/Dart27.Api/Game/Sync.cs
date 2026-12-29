@@ -14,7 +14,10 @@ public class Sync(IHttpClientFactory http, JsonDoc<GameDoc> doc, IConfiguration 
     {
         await doc.UpdateAsync(g =>
         {
-            if (g.Played.Count == 0) ApplyWiki(g, Wiki.Parse(Draw.SeedText("schedule.txt")));
+            var seed = Wiki.Parse(Draw.SeedText("schedule.txt"));
+            if (g.Played.Count == 0) ApplyWiki(g, seed);
+            Draw.Advance(g);
+            ApplyTimes(g, seed);
             g.Version++;
             return 0;
         }, ct);
@@ -102,26 +105,16 @@ public class Sync(IHttpClientFactory http, JsonDoc<GameDoc> doc, IConfiguration 
     public static void ApplyWiki(GameDoc g, List<WikiMatch> list)
     {
         Draw.Advance(g);
-        g.Played = [.. list.Where(w => w.Done && w.No <= 112).Select(w => new Played(w.No, w.No <= 64 ? 1 : w.No <= 96 ? 2 : 3,
+        g.Played = [.. list.Where(w => w.Done && w.No < 112).Select(w => new Played(w.No, w.No <= 64 ? 1 : w.No <= 96 ? 2 : 3,
             DateOnly.FromDateTime(w.StartUtc.UtcDateTime), w.A, w.B, w.SetsA, w.SetsB, w.AvgA, w.AvgB))];
 
-        if (list.FirstOrDefault(w => w.No == 112 && w.Done) is { } last)
-        {
-            var winner = Wiki.Slug(last.SetsA > last.SetsB ? last.A : last.B);
-            var m = Draw.Find(g, "r16-8");
-            if (Draw.ById.ContainsKey(winner) && !m.Manual) Draw.Put(m, winner, m.B);
-        }
         // Round by round: a quarter-final is only recognised once its players have been moved on.
         foreach (var round in Enum.GetValues<Round>())
         {
             foreach (var m in g.Matches.Where(m => m.Round == round && m.A is not null && m.B is not null))
             {
-                var w = list.FirstOrDefault(w => w.No > 112 && Same(w, m.A!, m.B!)) ?? list.FirstOrDefault(w => w.No > 112 && Same(w, m.B!, m.A!));
-                if (w is null) continue;
+                if (Row(list, m) is not { } w) continue;
                 var flip = Wiki.Slug(w.A) != m.A;
-                m.No = w.No;
-                m.StartUtc = w.StartUtc;
-                m.StartKnown = true;
                 m.AvgA = flip ? w.AvgB : w.AvgA;
                 m.AvgB = flip ? w.AvgA : w.AvgB;
                 if (m.Manual) continue;
@@ -132,7 +125,22 @@ public class Sync(IHttpClientFactory http, JsonDoc<GameDoc> doc, IConfiguration 
             }
             Draw.Advance(g);
         }
+        ApplyTimes(g, list);
     }
+
+    static void ApplyTimes(GameDoc g, List<WikiMatch> list)
+    {
+        foreach (var m in g.Matches)
+        {
+            if (Row(list, m) is not { } w) continue;
+            m.No = w.No;
+            m.StartUtc = Draw.StartOf(w, list);
+            m.StartKnown = true;
+        }
+    }
+
+    static WikiMatch? Row(List<WikiMatch> list, Match m) => m.A is null || m.B is null ? null
+        : list.FirstOrDefault(w => w.No >= 112 && (Same(w, m.A, m.B) || Same(w, m.B, m.A)));
 
     static bool Same(WikiMatch w, string a, string b) => Wiki.Slug(w.A) == a && Wiki.Slug(w.B) == b;
 

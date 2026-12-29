@@ -12,8 +12,8 @@ public static class Outlook
         {
             if (m.Winner is { } w) { win[m.Id] = new() { [w] = 1 }; continue; }
             var f = Draw.Feeders(m);
-            var a = Side(m, m.A, f?.A, win);
-            var b = Side(m, m.B, f?.B, win);
+            var a = Side(m.A, f.A, win);
+            var b = Side(m.B, f.B, win);
             var res = new Dictionary<string, double>();
             foreach (var (pa, ca) in a)
                 foreach (var (pb, cb) in b)
@@ -31,11 +31,9 @@ public static class Outlook
         return by;
     }
 
-    static Dictionary<string, double> Side(Match m, string? known, string? feeder, Dictionary<string, Dictionary<string, double>> win)
+    static Dictionary<string, double> Side(string? known, string? feeder, Dictionary<string, Dictionary<string, double>> win)
     {
-        if (known is not null) return new() { [known] = 1 };
-        if (feeder is not null) return win[feeder];
-        return new() { ["michael-van-gerwen"] = 0.7, ["ryan-joyce"] = 0.3 }; // r16-8 until match 112 is over
+        return known is not null ? new() { [known] = 1 } : win[feeder!];
     }
 
     // Longer matches favour the better player a little more.

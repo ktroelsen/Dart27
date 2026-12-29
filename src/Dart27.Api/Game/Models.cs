@@ -1,6 +1,6 @@
 namespace Dart27.Api.Game;
 
-public enum Round { R16, QF, SF, F }
+public enum Round { R32, R16, QF, SF, F }
 public enum Most { A, B, Equal }
 
 // A player still in the tournament at the last 16 (Seed/players.json). Images are uploaded by the admin.
@@ -37,7 +37,7 @@ public class Match
     public int Index { get; set; }
     public string? A { get; set; }
     public string? B { get; set; }
-    /// <summary>Start of the session. Guesses lock here for every match in the session.</summary>
+    /// <summary>When the match is expected to start (Draw.StartOf); its guesses lock here.</summary>
     public DateTimeOffset StartUtc { get; set; }
     /// <summary>False while only the day is known; StartUtc is then the day's first session.</summary>
     public bool StartKnown { get; set; }
@@ -56,7 +56,8 @@ public class Match
     public Stats? Stats { get; set; }
 
     public string? Winner => !Done ? null : SetsA > SetsB ? A : B;
-    public bool Locked(DateTimeOffset now) => Done || now >= StartUtc;
+    /// <summary>The times are estimates, so a match that is already under way is locked too.</summary>
+    public bool Locked(DateTimeOffset now) => Done || now >= StartUtc || Sets.Count > 0 || SetsA + SetsB > 0;
 }
 
 /// <summary>What the special bets are settled on. Any field may be unknown; its bet then waits.</summary>

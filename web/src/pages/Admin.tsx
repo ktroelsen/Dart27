@@ -49,7 +49,7 @@ function Tools() {
         {msg && <p role="status" className="mt-3 text-sm">{msg}</p>}
       </div>
       <div><h2 className="mb-3 text-xl font-bold">Ret eller spørg om en kamp</h2>
-        <ul className="card divide-y divide-line">{s.matches.filter((m) => (m.a && m.b) || m.id === 'r16-8').map((m) => (
+        <ul className="card divide-y divide-line">{s.matches.filter((m) => m.a && m.b).map((m) => (
           <li key={m.id}><Link to={`/kamp/${m.id}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-soft"><span className="font-semibold">{sideName(s, m, 'a')} – {sideName(s, m, 'b')}</span>
             <span className="shrink-0 text-xs text-muted">{m.done && !m.stats ? 'Mangler statistik' : !m.done && !m.prediction ? 'Uden bud' : ROUNDS[m.round]}</span></Link></li>))}</ul></div>
       {missing.length > 0 && <div><h2 className="mb-3 text-xl font-bold">Mangler billede</h2>

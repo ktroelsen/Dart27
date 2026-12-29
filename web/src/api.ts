@@ -46,7 +46,7 @@ export function errorMessage(err: unknown, fallback = 'Noget gik galt. Prøv ige
 export type Me = { name: string; admin: boolean };
 
 // Mirrors src/Dart27.Api/Game/Models.cs and Views.cs (camelCase JSON, enums as strings). A new field goes in both.
-export type Round = 'R16' | 'QF' | 'SF' | 'F';
+export type Round = 'R32' | 'R16' | 'QF' | 'SF' | 'F';
 export type Most = 'A' | 'B' | 'Equal';
 
 export type Player = {

@@ -23,7 +23,7 @@ public class ApiTests
     }
 
     [Fact]
-    public async Task Others_guesses_are_hidden_until_the_session_starts()
+    public async Task Others_guesses_are_hidden_until_the_match_starts()
     {
         using var f = new Dart27Factory();
         var a = await f.JoinedAsync("Anna");
@@ -34,7 +34,7 @@ public class ApiTests
         Assert.Equal("Anna", seen.GetProperty("guessed")[0].GetString());
 
         var etag = (await b.GetAsync("/api/state")).Headers.ETag!;
-        f.Clock.Now = new(2026, 12, 30, 12, 31, 0, TimeSpan.Zero);
+        f.Clock.Now = new(2026, 12, 30, 15, 46, 0, TimeSpan.Zero);
         var req = new HttpRequestMessage(HttpMethod.Get, "/api/state");
         req.Headers.IfNoneMatch.Add(etag);
         Assert.Equal(HttpStatusCode.OK, (await b.SendAsync(req)).StatusCode); // the lock alone is news

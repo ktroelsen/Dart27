@@ -20,17 +20,6 @@ export default function AdminMatch({ m }: { m: Match }) {
     setMsg(null);
     try { await change(path, init); setMsg('Gemt.'); } catch (err) { setMsg(errorMessage(err)); }
   }
-  if (m.id === 'r16-8' && !m.a) {
-    return (
-      <div className="card p-5">
-        <p className="mb-3 font-semibold">Hvem vandt van Gerwen – Joyce?</p>
-        <div className="grid grid-cols-2 gap-2">
-          {m.canA.map((id) => <button key={id} className="btn-quiet" onClick={() => void run('/api/matches/r16-8/opponent', { method: 'PUT', json: { player: id } })}>{nameOf(s, id)}</button>)}
-        </div>
-        {msg && <p role="status" className="mt-3 text-sm">{msg}</p>}
-      </div>
-    );
-  }
   if (!m.a || !m.b) return null;
   const num = (label: string, value: string, set: (v: string) => void) => (
     <label className="block text-sm"><span className="mb-1 block truncate text-muted">{label}</span>

@@ -13,7 +13,7 @@ public static class Rules
     public static void SaveGuess(GameDoc g, string by, string matchId, GuessInput x, DateTimeOffset now)
     {
         var m = Draw.Find(g, matchId);
-        if (m.Locked(now)) throw new RuleException("Kampens session er begyndt, så gættet er låst.");
+        if (m.Locked(now)) throw new RuleException("Kampen er begyndt, så gættet er låst.");
         if (m.A is null || m.B is null) throw new RuleException("Spillerne er ikke fundet endnu.");
         if (x.Winner != m.A && x.Winner != m.B) throw new RuleException("Vælg en af de to spillere.");
         if (x.LoserSets < 0 || x.LoserSets >= Draw.FirstTo(m.Round)) throw new RuleException("Resultatet passer ikke til kampen.");
@@ -42,21 +42,21 @@ public static class Rules
     {
         if (now >= Draw.BracketLock) throw new RuleException("Vejen til finalen er låst.");
         var clean = new Dictionary<string, string>();
-        foreach (var m in g.Matches.OrderBy(m => m.Round))
+        foreach (var m in g.Matches.Where(m => m.Round != Round.R32).OrderBy(m => m.Round))
         {
             if (!picks.TryGetValue(m.Id, out var p)) continue;
-            bool Can(bool sideA, string? feeder) => feeder is null
+            bool Can(bool sideA, string? feeder) => m.Round == Round.R16
                 ? Draw.Candidates(g, m, sideA).Contains(p)
-                : (Draw.Find(g, feeder).Winner ?? clean.GetValueOrDefault(feeder)) == p;
+                : (Draw.Find(g, feeder!).Winner ?? clean.GetValueOrDefault(feeder!)) == p;
             var f = Draw.Feeders(m);
-            if (!Can(true, f?.A) && !Can(false, f?.B)) throw new RuleException("Træet hænger ikke sammen: en vinder er ikke med i runden før.");
+            if (!Can(true, f.A) && !Can(false, f.B)) throw new RuleException("Træet hænger ikke sammen: en vinder er ikke med i runden før.");
             clean[m.Id] = p;
         }
         g.Brackets.RemoveAll(b => b.By == by);
         g.Brackets.Add(new BracketGuess { By = by, Picks = clean, At = now });
     }
 
-    public static int BracketPoints(Round r) => r switch { Round.R16 => 1, Round.QF => 3, Round.SF => 6, _ => 12 };
+    public static int BracketPoints(Round r) => r switch { Round.R32 => 0, Round.R16 => 1, Round.QF => 3, Round.SF => 6, _ => 12 };
 
     public static int Score(GameDoc g, BracketGuess b) => g.Matches
         .Where(m => m.Winner is not null && !Draw.NoBracketPoints.Contains(m.Id) && b.Picks.GetValueOrDefault(m.Id) == m.Winner)

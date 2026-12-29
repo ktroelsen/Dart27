@@ -4,7 +4,7 @@ import { useAuth } from '../auth';
 import { options, pick } from '../bracket';
 import Avatar from '../components/Avatar';
 import { PageHeader } from '../components/Layout';
-import { dayName, lastName, left, nameOf, pct, playerOf, ROUNDS, time } from '../format';
+import { dayName, lastName, left, nameOf, pct, playerOf, ROUNDS, startText } from '../format';
 import { useGame, useStateCtx } from '../state';
 import { useNow } from './Home';
 
@@ -19,14 +19,15 @@ export default function Tree() {
   const saved = s.brackets.find((b) => b.by === user?.name)?.picks ?? {};
   const [draft, setDraft] = useState<Record<string, string> | null>(null);
   const [who, setWho] = useState<string | null>(null);
+  const matches = s.matches.filter((m) => m.round !== 'R32');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const mine = !s.bracketLocked;
   const picks = mine ? draft ?? saved : s.brackets.find((b) => b.by === (who ?? user?.name))?.picks ?? {};
   const winnerOf = (m: Match) => (m.done ? (m.setsA > m.setsB ? m.a : m.b) : null);
   // A decided match is no longer a choice; the real winner takes its place.
-  const effective = { ...picks, ...Object.fromEntries(s.matches.filter((m) => mine && m.done).map((m) => [m.id, winnerOf(m)!])) };
-  const missing = s.matches.filter((m) => !effective[m.id]).length;
+  const effective = { ...picks, ...Object.fromEntries(matches.filter((m) => mine && m.done).map((m) => [m.id, winnerOf(m)!])) };
+  const missing = matches.filter((m) => !effective[m.id]).length;
   const champion = effective['f-1'];
 
   async function save() {
@@ -53,12 +54,12 @@ export default function Tree() {
             <div key={round} className="flex flex-col">
               <p className="mb-3 text-sm font-bold">{ROUNDS[round]} <span className="font-normal text-muted">{POINTS[round]} point</span></p>
               <div className="flex flex-1 flex-col justify-around gap-3">
-                {s.matches.filter((m) => m.round === round).map((m) => {
+                {matches.filter((m) => m.round === round).map((m) => {
                   const [a, b] = mine ? options(m, s.matches, effective) : options(m, s.matches, {});
                   const w = winnerOf(m);
                   return (
                     <div key={m.id} className="card p-2">
-                      <p className="px-2 pb-1 text-[0.7rem] text-muted">{m.done ? 'Slut' : `${dayName(m.startUtc, now)}${m.startKnown ? ` ${time(m.startUtc)}` : ''}`}{FREE.includes(m.id) && ' · uden point'}</p>
+                      <p className="px-2 pb-1 text-[0.7rem] text-muted">{m.done ? 'Slut' : `${dayName(m.startUtc, now)}${m.startKnown ? ` ${startText(m)}` : ''}`}{FREE.includes(m.id) && ' · uden point'}</p>
                       {[a, b].map((ids, side) => ids.length === 0 ? <p key={side} className="flex min-h-11 items-center px-2 text-sm text-muted">Vælg i runden før</p>
                         : ids.map((id) => {
                           const chosen = effective[m.id] === id;

@@ -67,20 +67,6 @@ public static class GameEndpoints
             body.Source = "Tastet ind";
             m.Stats = body;
         }));
-        admin.MapPut("/matches/{id}/start", (string id, StartInput body, Ctx c) => c.Change((g, _) =>
-        {
-            var m = Draw.Find(g, id);
-            m.StartUtc = body.StartUtc.ToUniversalTime();
-            m.StartKnown = true;
-        }));
-        // Who won match 112 (van Gerwen – Joyce), if Wikipedia is slow.
-        admin.MapPut("/matches/r16-8/opponent", (OpponentInput body, Ctx c) => c.Change((g, _) =>
-        {
-            if (body.Player is not ("michael-van-gerwen" or "ryan-joyce")) throw new RuleException("Vælg van Gerwen eller Joyce.");
-            var m = Draw.Find(g, "r16-8");
-            Draw.Put(m, body.Player, m.B);
-            Draw.Advance(g);
-        }));
 
         admin.MapPost("/sync", async (Sync sync, Ctx c, CancellationToken ct) =>
         {
@@ -186,5 +172,3 @@ public class Ctx(HttpContext http, JsonDoc<GameDoc> doc, TimeProvider clock, ICo
 public record BracketInput(Dictionary<string, string>? Picks);
 public record CommentInput(string? MatchId, string? Text);
 public record ResultInput(int SetsA, int SetsB);
-public record StartInput(DateTimeOffset StartUtc);
-public record OpponentInput(string? Player);

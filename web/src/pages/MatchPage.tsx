@@ -10,7 +10,7 @@ import Guesses from '../components/Guesses';
 import { isLive } from '../components/MatchCard';
 import Path from '../components/Path';
 import PredictionPanel from '../components/PredictionPanel';
-import { COUNTRIES, dayName, dec, left, playerOf, ROUNDS, sideName, time } from '../format';
+import { COUNTRIES, dayName, dec, left, playerOf, ROUNDS, sideName, startText } from '../format';
 import { useGame } from '../state';
 import { useNow } from './Home';
 
@@ -33,7 +33,7 @@ export default function MatchPage() {
       <h1 className="sr-only">{sideName(s, m, 'a')} mod {sideName(s, m, 'b')}</h1>
       <div className="card px-4 py-6">
         <p className="mb-5 text-center text-sm font-semibold text-muted">
-          {ROUNDS[m.round]} · {live ? <span className="text-live">i gang</span> : `${dayName(m.startUtc, now)}${m.startKnown ? ` kl. ${time(m.startUtc)}` : ''}`} · først til {m.firstTo} sæt
+          {ROUNDS[m.round]} · {live ? <span className="text-live">i gang</span> : `${dayName(m.startUtc, now)}${m.startKnown ? ` ${startText(m)}` : ''}`} · først til {m.firstTo} sæt
         </p>
         <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
           {(['a', 'b'] as const).map((side) => {
@@ -72,7 +72,7 @@ export default function MatchPage() {
       {known && m.locked && <Section title="Vores gæt"><Guesses m={m} /></Section>}
       {known && <Section title="Claudes forudsigelse"><PredictionPanel m={m} /></Section>}
       {known && <Section title="Turneringen indtil nu"><div className="grid gap-3 sm:grid-cols-2"><Path id={m.a!} title /><Path id={m.b!} title /></div></Section>}
-      {user?.admin && <Section title="Admin"><AdminMatch key={`${m.id}-${m.setsA}-${m.setsB}-${m.done}-${JSON.stringify(m.stats)}`} m={m} /></Section>}
+      {known && user?.admin && <Section title="Admin"><AdminMatch key={`${m.id}-${m.setsA}-${m.setsB}-${m.done}-${JSON.stringify(m.stats)}`} m={m} /></Section>}
       <Section title="Snak om kampen"><Comments matchId={m.id} /></Section>
     </>
   );

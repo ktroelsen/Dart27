@@ -29,7 +29,7 @@ export default function Standings() {
       </ol>
       <h2 className="mt-10 mb-3 text-xl font-bold">Sådan får I point</h2>
       <dl className="card divide-y divide-line">{RULES.map(([k, v]) => <div key={k} className="flex justify-between px-4 py-3 text-sm"><dt>{k}</dt><dd className="font-bold num">{v}</dd></div>)}</dl>
-      <p className="mt-3 text-sm text-muted">Gæt låser, når sessionen starter. Er to lige tæt på lukningen, får begge point. Claude gætter på samme vilkår og bruger aldrig joker.</p>
+      <p className="mt-3 text-sm text-muted">Gæt låser, når kampen ventes at starte. Er to lige tæt på lukningen, får begge point. Claude gætter på samme vilkår og bruger aldrig joker.</p>
     </>
   );
 }

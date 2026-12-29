@@ -21,6 +21,9 @@ export function dayName(iso: string, now = new Date()): string {
   return s[0].toUpperCase() + s.slice(1);
 }
 
+/** The start is an estimate; before the order of play is known it is only "from". */
+export const startText = (m: Match) => (!m.startKnown ? 'Tid følger' : `${m.no ? 'ca.' : 'fra'} kl. ${time(m.startUtc)}`);
+
 /** "nu", "for 4 min. siden", else day and time. */
 export function ago(iso: string, now = new Date()): string {
   const minutes = Math.floor((now.getTime() - new Date(iso).getTime()) / 60000);
@@ -40,7 +43,7 @@ export function left(iso: string, now = new Date()): string | null {
   return `${Math.floor(min / 1440)} d. ${Math.floor((min % 1440) / 60)} t.`;
 }
 
-export const ROUNDS: Record<Round, string> = { R16: 'Ottendedelsfinale', QF: 'Kvartfinale', SF: 'Semifinale', F: 'Finale' };
+export const ROUNDS: Record<Round, string> = { R32: '3. runde', R16: 'Ottendedelsfinale', QF: 'Kvartfinale', SF: 'Semifinale', F: 'Finale' };
 export const COUNTRIES: Record<string, string> = {
   ENG: 'England', NOR: 'Norge', NED: 'Holland', GER: 'Tyskland', NIR: 'Nordirland', SCO: 'Skotland',
 };

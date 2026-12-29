@@ -2,7 +2,7 @@ import { Check, Lock, Pencil } from 'lucide-react';
 import { Link } from 'react-router';
 import type { Match } from '../api';
 import { useAuth } from '../auth';
-import { lastName, nameOf, playerOf, ROUNDS, sideName, time } from '../format';
+import { lastName, nameOf, playerOf, ROUNDS, sideName, startText } from '../format';
 import { useGame } from '../state';
 import Avatar from './Avatar';
 import ChanceBar from './ChanceBar';
@@ -22,7 +22,7 @@ export default function MatchCard({ m }: { m: Match }) {
         <span>{ROUNDS[m.round]}</span>
         {isLive(m) ? <span className="flex items-center gap-1.5 text-live"><span className="live-dot h-2 w-2 rounded-full bg-live" /> I gang</span>
           : m.done ? <span>Slut</span>
-          : <span>{m.startKnown ? `Session kl. ${time(m.startUtc)}` : 'Tid følger'}</span>}
+          : <span>{startText(m)}</span>}
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
         {(['a', 'b'] as const).map((side) => {

@@ -24,7 +24,7 @@ export default function Home() {
   const open = s.matches.filter((m) => !m.done).sort(byStart);
   const done = s.matches.filter((m) => m.done).sort(byStart).reverse();
   const next = open.find((m) => !m.locked && m.a && m.b);
-  const toGuess = next ? open.filter((m) => m.startUtc === next.startUtc && m.a && m.b && !m.guessed.includes(user!.name)) : [];
+  const toGuess = next ? open.filter((m) => dayKey(m.startUtc) === dayKey(next.startUtc) && !m.locked && m.a && m.b && !m.guessed.includes(user!.name)) : [];
   const waiting = open.filter((m) => !isLive(m));
   const days = [...new Set(waiting.map((m) => dayKey(m.startUtc)))].map((d) => waiting.filter((m) => dayKey(m.startUtc) === d));
   const live = open.filter(isLive);
@@ -37,7 +37,7 @@ export default function Home() {
         {next && (
           <Link to={toGuess[0] ? `/kamp/${toGuess[0].id}` : `/kamp/${next.id}`} className="flex items-center gap-3 rounded-2xl bg-accent p-5 text-on-accent">
             <span className="min-w-0 flex-1"><span className="block text-3xl font-extrabold num">{left(next.startUtc, now) ?? 'Nu'}</span>
-              <span className="block font-medium">{toGuess.length ? `til gættene låser. Du mangler ${toGuess.length === 1 ? 'en kamp' : `${toGuess.length} kampe`}.` : 'til næste session. Du er klar!'}</span></span>
+              <span className="block font-medium">{toGuess.length ? `til næste kamp låser. Du mangler ${toGuess.length === 1 ? 'at gætte én' : `at gætte ${toGuess.length}`}.` : 'til næste kamp. Du er klar!'}</span></span>
             <ChevronRight className="h-6 w-6 shrink-0" />
           </Link>
         )}

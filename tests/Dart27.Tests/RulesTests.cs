@@ -8,6 +8,8 @@ public class RulesTests
 {
     static readonly DateTimeOffset Before = new(2026, 12, 29, 22, 0, 0, TimeSpan.Zero);
     static readonly DateTimeOffset During = new(2026, 12, 30, 12, 30, 0, TimeSpan.Zero);
+    /// <summary>The third match of that afternoon.</summary>
+    static readonly DateTimeOffset Last = During.AddMinutes(195);
     static string File_(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, name));
     static List<WikiMatch> Article() => Wiki.Parse(Draw.SeedText("schedule.txt"));
     static Analysis RealAnalysis() => JsonSerializer.Deserialize<Analysis>(File_("analysis.json"), AppJson.Options)!;
@@ -43,10 +45,26 @@ public class RulesTests
         var g = Game();
         Assert.Equal(115, Draw.Find(g, "r16-7").No);
         Assert.Null(Draw.Find(g, "r16-8").A);
+        Assert.Equal(["michael-van-gerwen", "ryan-joyce"], Draw.Candidates(g, Draw.Find(g, "r16-8"), true).Order());
+        // The evening's three matches, as the TV guide has them: 20.15, 21.45 and 23.15 in Denmark.
+        Assert.Equal(["19:15", "20:45", "22:15"], new[] { "r32-1", "r16-2", "r16-1" }.Select(id => Draw.Find(g, id).StartUtc.ToString("HH:mm")));
         var list = Article();
         list[111] = list[111] with { SetsA = 2, SetsB = 4, Done = true };
         Sync.ApplyWiki(g, list);
         Assert.Equal("ryan-joyce", Draw.Find(g, "r16-8").A);
+    }
+
+    [Fact]
+    public void A_stored_game_from_before_the_match_was_added_gets_it_and_keeps_the_rest()
+    {
+        var g = Game();
+        g.Matches.RemoveAll(m => m.Id == "r32-1");
+        Rules.SetResult(g, "r16-4", 4, 3);
+        Assert.Equal(16, g.Matches.Count);
+        Assert.Equal("andrew-gilding", Draw.Find(g, "r16-4").Winner);
+        Rules.SaveGuess(g, "KT", "r32-1", Pick("ryan-joyce"), new(2026, 12, 29, 19, 14, 0, TimeSpan.Zero));
+        Rules.SetResult(g, "r32-1", 4, 1);
+        Assert.Equal("michael-van-gerwen", Draw.Find(g, "r16-8").A);
     }
 
     [Fact]
@@ -89,13 +107,16 @@ public class RulesTests
     }
 
     [Fact]
-    public void Guesses_lock_when_the_session_starts()
+    public void Guesses_lock_when_the_match_starts()
     {
         var g = Game();
-        Rules.SaveGuess(g, "KT", "r16-5", Pick("gary-anderson"), During.AddSeconds(-1));
-        Assert.Throws<RuleException>(() => Rules.SaveGuess(g, "KT", "r16-5", Pick("daryl-gurney"), During));
+        Rules.SaveGuess(g, "KT", "r16-5", Pick("gary-anderson"), Last.AddSeconds(-1));
+        Assert.Throws<RuleException>(() => Rules.SaveGuess(g, "KT", "r16-5", Pick("daryl-gurney"), Last));
         Assert.Throws<RuleException>(() => Rules.SaveGuess(g, "KT", "r16-5", Pick("luke-littler"), Before));
         Assert.Throws<RuleException>(() => Rules.SaveGuess(g, "KT", "qf-1", Pick("luke-littler"), Before));
+        // Earlier than expected: sets on the board lock it too.
+        Draw.Find(g, "r16-5").Sets = [[3, 1]];
+        Assert.Throws<RuleException>(() => Rules.SaveGuess(g, "KT", "r16-5", Pick("daryl-gurney"), Before));
         Assert.Equal("gary-anderson", Assert.Single(g.Guesses).Winner);
     }
 
@@ -107,7 +128,7 @@ public class RulesTests
         Rules.SaveGuess(g, "KT", "r16-3", Pick("luke-humphries", joker: true), Before);
         Assert.Equal("r16-3", g.Guesses.Single(x => x.Joker).MatchId);
         Rules.SaveGuess(g, "KT", "r16-4", Pick("martin-schindler", joker: true), Before);
-        Assert.Throws<RuleException>(() => Rules.SaveGuess(g, "KT", "r16-3", Pick("luke-humphries", joker: true), During));
+        Assert.Throws<RuleException>(() => Rules.SaveGuess(g, "KT", "r16-3", Pick("luke-humphries", joker: true), Last));
     }
 
     [Fact]
@@ -176,7 +197,7 @@ public class RulesTests
         Assert.Single(g.Brackets);
 
         var late = Game();
-        Sync.ApplyAnalysis(late, a, During);
+        Sync.ApplyAnalysis(late, a, Last);
         Assert.DoesNotContain(late.Guesses, x => x.MatchId == "r16-4");
         Assert.Contains("r16-4", late.Predictions.Keys); // still worth reading
         Assert.Empty(late.Brackets);
