@@ -10,6 +10,7 @@ import Overview from '../components/Overview';
 import Path from '../components/Path';
 import PredictionPanel from '../components/PredictionPanel';
 import StartMatch from '../components/StartMatch';
+import Walkon from '../components/Walkon';
 import { COUNTRIES, dayName, dec, left, playerOf, ROUNDS, sideName, startText } from '../format';
 import { isLive } from '../live';
 import { useGame } from '../state';
@@ -46,8 +47,12 @@ export default function MatchPage() {
                 {p && <span className="text-xs text-muted">{COUNTRIES[p.player.country]}{p.player.seed ? `, seedet ${p.player.seed}` : ''}</span>}
                 {avg && <span className="mt-1 text-sm font-semibold num">snit {dec(avg)}</span>}</>
             );
-            const cls = `flex min-w-0 flex-col items-center text-center ${side === 'b' ? 'order-3' : ''}`;
-            return p ? <Link key={side} to={`/spiller/${p.player.id}`} className={cls}>{inner}</Link> : <div key={side} className={cls}>{inner}</div>;
+            const cls = 'flex min-w-0 flex-col items-center text-center';
+            return (
+              <div key={side} className={`min-w-0 ${side === 'b' ? 'order-3' : ''}`}>
+                {p ? <><Link to={`/spiller/${p.player.id}`} className={cls}>{inner}</Link><Walkon key={p.player.id} id={p.player.id} name={p.player.name} small /></> : <div className={cls}>{inner}</div>}
+              </div>
+            );
           })}
           <span className="order-2 grid h-24 place-items-center px-1 text-4xl font-extrabold num sm:h-32 sm:text-5xl">{m.done || live ? `${m.setsA}–${m.setsB}` : <span className="text-lg text-muted">mod</span>}</span>
         </div>
