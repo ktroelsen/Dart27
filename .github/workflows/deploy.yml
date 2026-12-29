@@ -61,11 +61,12 @@ jobs:
 
       # Hemmeligheder lægges i appsettings.Production.json fra GitHub Secrets, så de
       # aldrig står i repoet. Uden ADMIN_CODE kan ingen taste resultater
-      # (503). DISPATCH_TOKEN er valgfri: med den starter knappen "Spørg Claude" workflowet direkte.
+      # (503). ANTHROPIC_API_KEY lader appen selv spørge Claude; uden den bruges predict.yml på GitHub.
       - name: Configure production secrets
         shell: pwsh
         env:
           ADMIN_CODE: ${{ secrets.ADMIN_CODE }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
         run: |
           if (-not $env:ADMIN_CODE) {
@@ -73,6 +74,7 @@ jobs:
           }
           @{
             Admin = @{ Code = $env:ADMIN_CODE }
+            Claude = @{ ApiKey = $env:ANTHROPIC_API_KEY }
             GitHub = @{ Token = $env:DISPATCH_TOKEN }
           } | ConvertTo-Json -Depth 5 | Set-Content publish/appsettings.Production.json -Encoding utf8
 

@@ -19,4 +19,8 @@
     <EmbeddedResource Include="Seed/*.*" LogicalName="Seed.%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Anthropic" Version="13.25.0" />
+  </ItemGroup>
+
 </Project>

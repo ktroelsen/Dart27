@@ -94,7 +94,7 @@ function AskButton({ m }: { m: Match }) {
       <button onClick={() => void ask()} disabled={busy} className="btn-primary w-full"><Bot className="h-5 w-5" />
         {needsStats ? "Lad Claude finde 180'ere og lukninger" : m.prediction ? 'Spørg Claude igen' : 'Spørg Claude'}</button>
       {s.predictUrl && <p className="mt-2 text-xs text-muted">Åbner GitHub, hvor du selv skal trykke på Run workflow og skrive <b>{m.id}</b> i feltet.</p>}
-      {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+      {(error ?? (s.predictError?.matchId === m.id ? s.predictError.text : null)) && <p role="alert" className="mt-2 text-sm text-danger">{error ?? s.predictError?.text}</p>}
     </div>
   );
 }

@@ -21,6 +21,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(new JsonDoc<GameDoc>(Path.Combine(dataDir, "game.json")));
 builder.Services.AddHostedService(sp => ActivatorUtilities.CreateInstance<Housekeeping>(sp, dataDir));
 
+builder.Services.AddSingleton<IClaude, ClaudeApi>();
+builder.Services.AddSingleton<Predictor>();
 builder.Services.AddSingleton<Sync>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Sync>());
 builder.Services.AddSingleton(new Images(Path.Combine(dataDir, "images")));

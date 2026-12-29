@@ -8,7 +8,7 @@ public record BracketView(string By, Dictionary<string, string> Picks, int Point
 public record TableRow(string Name, int Points, int MatchPoints, int BracketPoints, int Winners, int Exact, int Guesses);
 public record PlayerView(Player Player, long? Image, Dictionary<string, double> Chances);
 public record StateView(int Version, DateTimeOffset Now, List<MatchView> Matches, List<PlayerView> Players, List<Played> Played, List<TableRow> Table,
-    List<BracketView> Brackets, List<string> BracketDone, DateTimeOffset BracketLock, bool BracketLocked, List<Comment> Comments, Pending? Pending,
+    List<BracketView> Brackets, List<string> BracketDone, DateTimeOffset BracketLock, bool BracketLocked, List<Comment> Comments, Pending? Pending, PredictError? PredictError,
     string? PredictUrl, DateTimeOffset? SyncedAt, string? SyncError);
 
 public static class Views
@@ -24,7 +24,7 @@ public static class Views
             g.Played, Table(g),
             [.. g.Brackets.Where(b => bracketLocked || b.By == me).Select(b => new BracketView(b.By, b.Picks, Rules.Score(g, b)))],
             [.. g.Brackets.Select(b => b.By)], Draw.BracketLock, bracketLocked,
-            g.Comments, g.Pending, predictUrl, g.SyncedAt, g.SyncError);
+            g.Comments, g.Pending, g.PredictError, predictUrl, g.SyncedAt, g.SyncError);
     }
 
     static MatchView Of(GameDoc g, Match m, string me, DateTimeOffset now)

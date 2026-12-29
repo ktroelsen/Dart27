@@ -83,7 +83,7 @@ export type Comment = { id: string; matchId: string | null; by: string; text: st
 
 export type State = {
   version: number; now: string; matches: Match[]; players: PlayerView[]; played: Played[]; table: TableRow[]; brackets: Bracket[]; bracketDone: string[];
-  bracketLock: string; bracketLocked: boolean; comments: Comment[]; pending: { matchId: string; at: string } | null;
+  bracketLock: string; bracketLocked: boolean; comments: Comment[]; pending: { matchId: string; at: string } | null; predictError: { matchId: string; text: string } | null;
   /** GitHub's page with the "Run workflow" button; null when the server can start it itself. */
   predictUrl: string | null; syncedAt: string | null; syncError: string | null;
 };

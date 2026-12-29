@@ -5,7 +5,7 @@ namespace Dart27.Api.Game;
 
 // Fetches Wikipedia (fixtures and results) every few minutes, and the analysis file from GitHub – more
 // often while a prediction the admin asked for is on its way. Nothing here starts Claude.
-public class Sync(IHttpClientFactory http, JsonDoc<GameDoc> doc, IConfiguration config, TimeProvider clock, ILogger<Sync> log) : BackgroundService
+public class Sync(IHttpClientFactory http, JsonDoc<GameDoc> doc, IConfiguration config, IClaude claude, TimeProvider clock, ILogger<Sync> log) : BackgroundService
 {
     public static readonly TimeSpan PendingFor = TimeSpan.FromMinutes(20);
     static readonly TimeSpan Every = TimeSpan.FromMinutes(3), WhilePending = TimeSpan.FromSeconds(20), StaleAfter = TimeSpan.FromMinutes(15);
@@ -18,6 +18,7 @@ public class Sync(IHttpClientFactory http, JsonDoc<GameDoc> doc, IConfiguration 
             if (g.Played.Count == 0) ApplyWiki(g, seed);
             Draw.Advance(g);
             ApplyTimes(g, seed);
+            if (claude.Configured) g.Pending = null; // a restart stopped the question
             g.Version++;
             return 0;
         }, ct);
@@ -147,7 +148,7 @@ public class Sync(IHttpClientFactory http, JsonDoc<GameDoc> doc, IConfiguration 
     public static void ApplyAnalysis(GameDoc g, Analysis a, DateTimeOffset now)
     {
         Draw.Advance(g);
-        g.Strengths = a.Strengths;
+        if (a.Strengths.Count > 0) g.Strengths = a.Strengths;
         foreach (var (id, p) in a.Predictions)
         {
             if (g.Matches.FirstOrDefault(m => m.Id == id) is not { } m || m.A != p.A || m.B != p.B) continue;
@@ -172,8 +173,8 @@ public class Sync(IHttpClientFactory http, JsonDoc<GameDoc> doc, IConfiguration 
         foreach (var (id, s) in a.Stats)
         {
             if (g.Matches.FirstOrDefault(m => m.Id == id) is not { Done: true } m || m.Stats?.Manual == true) continue;
-            s.Manual = false;
-            m.Stats = s;
+            // A number once found is not lost because a later answer lacks it.
+            m.Stats = new() { T180A = s.T180A ?? m.Stats?.T180A, T180B = s.T180B ?? m.Stats?.T180B, High = s.High ?? m.Stats?.High, NineDarter = s.NineDarter ?? m.Stats?.NineDarter, Source = s.Source ?? m.Stats?.Source };
             if (g.Pending?.MatchId == id) g.Pending = null;
         }
         if (a.Bracket.Count > 0 && a.BracketAt < Draw.BracketLock && now < Draw.BracketLock && g.Brackets.All(b => b.By != Rules.Claude))

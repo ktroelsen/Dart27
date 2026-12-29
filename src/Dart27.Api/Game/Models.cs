@@ -23,12 +23,15 @@ public class GameDoc
     public Dictionary<string, double> Strengths { get; set; } = [];
     public Dictionary<string, long> Images { get; set; } = [];
     public Pending? Pending { get; set; }
+    /// <summary>Why the last question to Claude gave no answer; shown at its match until the next one.</summary>
+    public PredictError? PredictError { get; set; }
     public DateTimeOffset? SyncedAt { get; set; }
     public string? SyncError { get; set; }
 }
 
 /// <summary>The admin asked Claude for a prediction and the answer has not arrived yet.</summary>
 public record Pending(string MatchId, DateTimeOffset At);
+public record PredictError(string MatchId, string Text);
 
 public class Match
 {

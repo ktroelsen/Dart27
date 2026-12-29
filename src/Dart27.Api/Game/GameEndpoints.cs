@@ -75,16 +75,25 @@ public static class GameEndpoints
             return await c.Change((_, _) => { });
         });
 
-        // The button: starts the GitHub workflow where Claude Code makes the prediction. Without a token on the
-        // server the app opens the workflow's page instead, and this only notes that an answer is on its way.
+        // The button: the server asks Claude itself (Predictor). Without an API key it starts the GitHub workflow instead,
+        // and without a token for that either, the app opens the workflow's page and this only notes that an answer may come.
         admin.MapPost("/matches/{id}/predict", async (string id, Ctx c, JsonDoc<GameDoc> doc, IConfiguration config, IHttpClientFactory http,
-            TimeProvider clock, ILogger<Sync> log, CancellationToken ct) =>
+            Predictor predictor, TimeProvider clock, ILogger<Sync> log, CancellationToken ct) =>
         {
             var g = await doc.ReadAsync(ct);
             var now = clock.GetUtcNow();
             if (g.Matches.Find(m => m.Id == id) is not { } match) return Results.NotFound();
             if (match.A is null || match.B is null) return Results.Problem("Spillerne er ikke fundet endnu.", statusCode: 400);
             if (g.Pending is { } p && now - p.At < Sync.PendingFor) return Results.Problem("Claude er allerede i gang. Vent, til svaret er kommet.", statusCode: 409);
+            if (predictor.Configured)
+            {
+                if (match.Locked(now) && !match.Done) return Results.Problem("Kampen er begyndt.", statusCode: 400);
+                return await c.Change((g, now) =>
+                {
+                    if (g.Pending is { } q && now - q.At < Sync.PendingFor) throw new RuleException("Claude er allerede i gang.");
+                    (g.Pending, g.PredictError) = (new Pending(id, now), null);
+                }, () => predictor.Start(id));
+            }
 
             if (config["GitHub:Token"] is { Length: > 0 } token)
             {
@@ -141,7 +150,7 @@ public static class GameEndpoints
         });
     }
 
-    internal static string? PredictUrl(IConfiguration config) => config["GitHub:Token"] is { Length: > 0 } ? null
+    internal static string? PredictUrl(IConfiguration config) => config["GitHub:Token"] is { Length: > 0 } || config["Claude:ApiKey"] is { Length: > 0 } ? null
         : $"https://github.com/{config["GitHub:Repo"]}/actions/workflows/{config["GitHub:Workflow"]}";
 }
 
@@ -157,12 +166,13 @@ public class Ctx(HttpContext http, JsonDoc<GameDoc> doc, TimeProvider clock, ICo
     public string Me => http.User.Identity!.Name!;
     public bool Admin => AuthEndpoints.IsAdmin(http.User);
 
-    public async Task<IResult> Change(Action<GameDoc, DateTimeOffset> change)
+    public async Task<IResult> Change(Action<GameDoc, DateTimeOffset> change, Action? then = null)
     {
         var now = clock.GetUtcNow();
         try
         {
             var g = await doc.UpdateAsync(g => { change(g, now); g.Version++; return g; }, http.RequestAborted);
+            then?.Invoke();
             return Results.Ok(Views.State(g, Me, now, GameEndpoints.PredictUrl(config)));
         }
         catch (RuleException ex) { return Results.Problem(ex.Message, statusCode: 400); }
