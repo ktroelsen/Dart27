@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
+import { Link } from 'react-router';
 import { errorMessage, type Match } from '../api';
 import { useAuth } from '../auth';
-import { options, pick } from '../bracket';
+import { options, pick, possible } from '../bracket';
 import Avatar from '../components/Avatar';
 import { PageHeader } from '../components/Layout';
-import { dayName, lastName, left, nameOf, pct, playerOf, ROUNDS, startText } from '../format';
+import { dayName, lastName, left, nameOf, pct, playerOf, ROUNDS, startText, time } from '../format';
 import { useGame, useStateCtx } from '../state';
 import { useNow } from './Home';
 
@@ -25,8 +26,7 @@ export default function Tree() {
   const mine = !s.bracketLocked;
   const picks = mine ? draft ?? saved : s.brackets.find((b) => b.by === (who ?? user?.name))?.picks ?? {};
   const winnerOf = (m: Match) => (m.done ? (m.setsA > m.setsB ? m.a : m.b) : null);
-  // A decided match is no longer a choice; the real winner takes its place.
-  const effective = { ...picks, ...Object.fromEntries(matches.filter((m) => mine && m.done).map((m) => [m.id, winnerOf(m)!])) };
+  const effective = mine ? possible(matches, picks) : picks;
   const missing = matches.filter((m) => !effective[m.id]).length;
   const champion = effective['f-1'];
 
@@ -57,19 +57,24 @@ export default function Tree() {
                 {matches.filter((m) => m.round === round).map((m) => {
                   const [a, b] = mine ? options(m, s.matches, effective) : options(m, s.matches, {});
                   const w = winnerOf(m);
+                  // Van Gerwen and Joyce meet first; only one of them plays this match.
+                  const before = mine && a.length > 1 ? s.matches.find((x) => x.round === 'R32') : undefined;
                   return (
                     <div key={m.id} className="card p-2">
                       <p className="px-2 pb-1 text-[0.7rem] text-muted">{m.done ? 'Slut' : `${dayName(m.startUtc, now)}${m.startKnown ? ` ${startText(m)}` : ''}`}{FREE.includes(m.id) && ' · uden point'}</p>
+                      {before && <Link to={`/kamp/${before.id}`} className="block px-2 py-1 text-xs font-semibold text-accent underline">Vinderen af kampen {dayName(before.startUtc, now).toLowerCase()} kl. {time(before.startUtc)}:</Link>}
                       {[a, b].map((ids, side) => ids.length === 0 ? <p key={side} className="flex min-h-11 items-center px-2 text-sm text-muted">Vælg i runden før</p>
-                        : ids.map((id) => {
+                        : ids.map((id, i) => {
                           const chosen = effective[m.id] === id;
                           const tone = !chosen ? '' : w && !mine ? (w === id ? 'bg-chip-green' : 'bg-chip-red') : 'bg-accent text-on-accent';
-                          return (
-                            <button key={id} disabled={!mine || m.done} aria-pressed={chosen} onClick={() => setDraft(pick(effective, m.id, id))}
+                          const sep = before && (side === 1 ? 'mod' : i > 0 ? 'eller' : null);
+                          return (<Fragment key={id}>
+                            {sep && <p className={`px-2 text-xs text-muted ${side === 1 ? 'mt-1 border-t border-line pt-2 font-semibold' : ''}`}>{sep}</p>}
+                            <button disabled={!mine || m.done} aria-pressed={chosen} onClick={() => setDraft(pick(effective, m.id, id))}
                               className={`flex min-h-11 w-full items-center gap-2 rounded-xl px-2 text-left text-sm ${chosen ? 'font-bold' : 'font-medium'} ${tone || (mine && !m.done ? 'hover:bg-soft' : '')} ${w && w !== id ? 'line-through opacity-60' : ''}`}>
                               <Avatar p={playerOf(s, id)} size="sm" /><span className="min-w-0 flex-1 truncate">{lastName(nameOf(s, id))}</span>
                             </button>
-                          );
+                          </Fragment>);
                         }))}
                       {!mine && !m.done && picks[m.id] && !a.concat(b).includes(picks[m.id]) && <p className="px-2 pt-1 text-xs text-muted">Gæt: {lastName(nameOf(s, picks[m.id]))}</p>}
                     </div>

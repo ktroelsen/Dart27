@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Match } from './api';
-import { next, options, pick } from './bracket';
+import { next, options, pick, possible } from './bracket';
 import { unread } from './chat';
 import { isLive, stillOn } from './live';
 import { age, dayName, left, time } from './format';
@@ -45,4 +45,10 @@ test('only the others\' messages since last time are new', () => {
   expect(unread(list, 'Anna', '')).toBe(2);
   expect(unread(list, 'Anna', list[0].at)).toBe(1);
   expect(unread(list, 'Anna', list[2].at)).toBe(0);
+});
+test('a player who is out disappears from the picks all the way up', () => {
+  const m = (id: string, round: string, x: Partial<Match> = {}) => ({ id, round, a: null, b: null, canA: [], canB: [], done: false, setsA: 0, setsB: 0, ...x }) as unknown as Match;
+  const all = [m('r16-1', 'R16', { a: 'a', b: 'b', done: true, setsA: 4, setsB: 1 }), m('r16-2', 'R16', { b: 'd', canA: ['c'], a: 'c' }), m('qf-1', 'QF')];
+  expect(possible(all, { 'r16-1': 'b', 'r16-2': 'd', 'qf-1': 'b' })).toEqual({ 'r16-1': 'a', 'r16-2': 'd' });
+  expect(possible(all, { 'r16-2': 'gone', 'qf-1': 'a' })).toEqual({ 'r16-1': 'a', 'qf-1': 'a' });
 });

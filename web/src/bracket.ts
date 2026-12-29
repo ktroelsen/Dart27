@@ -33,3 +33,15 @@ export function pick(picks: Record<string, string>, id: string, player: string):
   if (old && old !== player) for (let n = next(id); n; n = next(n.id)) if (out[n.id] === old) delete out[n.id];
   return out;
 }
+
+/** The picks that can still come true: real winners take their place, and players who are out are gone all the way up. */
+export function possible(matches: Match[], picks: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const round of ['R16', 'QF', 'SF', 'F']) {
+    for (const m of matches.filter((x) => x.round === round)) {
+      const p = m.done ? (m.setsA > m.setsB ? m.a : m.b) : picks[m.id];
+      if (p && (m.done || options(m, matches, out).flat().includes(p))) out[m.id] = p;
+    }
+  }
+  return out;
+}
