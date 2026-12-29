@@ -1,3 +1,4 @@
+import { ChevronRight, Music } from 'lucide-react';
 import { Link } from 'react-router';
 import type { PlayerView, State } from '../api';
 import Avatar from '../components/Avatar';
@@ -14,6 +15,7 @@ export default function Players() {
   return (
     <>
       <PageHeader title="Spillere" sub="Tryk på en spiller for at se vejen hertil" />
+      <Link to="/musik" className="card mb-4 flex items-center gap-3 p-4 font-semibold hover:ring-2 hover:ring-accent"><Music className="h-5 w-5 text-accent" /> Hør dartmusikken <ChevronRight className="ml-auto h-5 w-5 text-muted" /></Link>
       <ul className="grid gap-3 sm:grid-cols-2">
         {list.map((p) => (
           <li key={p.player.id}>

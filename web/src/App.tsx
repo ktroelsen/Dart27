@@ -8,6 +8,7 @@ import Join from './pages/Join';
 import Live from './pages/Live';
 import MatchPage from './pages/MatchPage';
 import PlayerPage from './pages/PlayerPage';
+import Music from './pages/Music';
 import Players from './pages/Players';
 import Standings from './pages/Standings';
 import Tree from './pages/Tree';
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="chat" element={<Chat />} />
           <Route path="traeet" element={<Tree />} />
           <Route path="stilling" element={<Standings />} />
+          <Route path="musik" element={<Music />} />
           <Route path="spillere" element={<Players />} />
           <Route path="spiller/:id" element={<PlayerPage />} />
           <Route path="admin" element={<Admin />} />

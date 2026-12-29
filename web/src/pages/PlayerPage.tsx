@@ -44,7 +44,7 @@ export default function PlayerPage() {
           )}
           {msg && <p role="status" className="mt-2 text-sm">{msg}</p>}</div>
       </div>
-      <Walkon key={p.id} id={p.id} name={p.name} />
+      <div className="mt-6"><Walkon key={p.id} id={p.id} name={p.name} /></div>
       {p.bio && <p className="mt-6 text-lg leading-relaxed">{p.bio}</p>}
       <dl className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">{facts.filter(([, x]) => x).map(([k, x]) => <div key={k} className="card p-3"><dt className="text-xs text-muted">{k}</dt><dd className="font-bold">{x}</dd></div>)}</dl>
       {p.titles.length > 0 && <><h2 className="mt-8 mb-3 text-xl font-bold">Største titler</h2><p className="flex flex-wrap gap-2">{p.titles.map((t) => <span key={t} className="rounded-full bg-chip-yellow px-3 py-1.5 text-sm font-semibold">{t}</span>)}</p></>}
