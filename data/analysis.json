@@ -215,48 +215,44 @@
     "r32-1": {
       "a": "michael-van-gerwen",
       "b": "ryan-joyce",
-      "at": "2026-12-29T17:41:28.042Z",
-      "winA": 0.77,
+      "at": "2026-12-29T17:42:27.326Z",
+      "winA": 0.76,
       "setsA": 4,
-      "setsB": 1,
-      "expected180": 9.8,
+      "setsB": 2,
+      "expected180": 9.6,
       "most180": "A",
       "high": 130,
       "nineChance": 0.01,
-      "summary": "Van Gerwen er klar favorit og vinder sandsynligvis med 4-1 eller 4-2. Joyce kan gøre det tæt, hvis van Gerwen misser mange doubler.",
+      "summary": "Van Gerwen er klart favorit, fordi han har det højeste niveau og laver flest 180'ere. Joyce lukker godt og kan tage et par sæt, især hvis hollænderens øje driller.",
       "reasons": [
-        "Snittet det seneste år på tv er 96,4 for van Gerwen mod 90,8 for Joyce.",
-        "Van Gerwen laver 0,28 180'ere pr. leg mod Joyces 0,16.",
-        "Joyce lukker bedre: 42,8 % mod 38,3 % på tv det seneste år.",
-        "Van Gerwen har døjet med et irriteret øje, men sagde 24. december, at det var i bedring."
+        "Snit i 2026: 96,28 for van Gerwen mod 90,75 for Joyce. I turneringen har van Gerwen snittet 96,19 og 97,61, Joyce 89,49 og 88,82.",
+        "180'ere pr. leg i 2026: 0,27 mod 0,16.",
+        "Joyce lukker lidt bedre: 41,6 % mod 38,5 % i 2026. Han slog også van Gerwen 2-1 i sæt ved World Grand Prix.",
+        "Van Gerwen har haft en øjeninfektion under turneringen, men har vundet begge kampe. Markedet giver ham omkring 77 %."
       ],
-      "headToHead": "Van Gerwen fører 10-4 ifølge Flashscore og VAVEL. Joyce vandt dog det seneste opgør 2-1 i sæt ved World Grand Prix i september.",
-      "formA": "Slog Marques 3-0 (snit 96,2) og Barry 3-1 (snit 97,6).",
-      "formB": "Slog Weber 3-2 (snit 89,5) og Kumar 3-0 (snit 88,8).",
+      "headToHead": "Van Gerwen fører 10-4 i alt. Joyce vandt senest, 2-1 i sæt ved World Grand Prix i år. En anden kilde giver Joyce 4-3 siden november 2021.",
+      "formA": "3-0 over José Marquês og 3-1 over Keane Barry. Døjer med øjet.",
+      "formB": "3-2 over Leon Weber efter to matchdarts imod. 3-0 over Nitin Kumar. Snit under 90 i begge kampe.",
       "sources": [
         {
-          "title": "Flashscore: van Gerwen mod Joyce",
+          "title": "Sporting Life: optakt til 29. december",
+          "url": "https://www.sportinglife.com/darts/news/pdc-world-darts-championship-2027-predictions-betting-tips-acca-order-of-play-and-tv-time-for-tuesday-december-29/236300"
+        },
+        {
+          "title": "DartsNews: Joyce før opgøret med van Gerwen",
+          "url": "https://dartsnews.com/pdc/i-know-i-can-beat-him-ryan-joyce-out-to-turn-the-tables-on-michael-van-gerwen-eight-years-after-world-darts-championship-demolition"
+        },
+        {
+          "title": "Flashscore: van Gerwen mod Joyce (odds og indbyrdes)",
           "url": "https://www.flashscore.com/match/darts/joyce-ryan-tYs5VMm6/van-gerwen-michael-SU4UkKsm/"
         },
         {
-          "title": "VAVEL: optakt til kampen",
-          "url": "https://www.vavel.com/en/more-sport/2026/12/29/1285407-michael-van-gerwen-vs-ryan-joyce-live-set-by-set-score-180s-and-world-darts-championship-update.html"
+          "title": "SportBible: van Gerwens øjenproblem",
+          "url": "https://www.sportbible.com/darts/michael-van-gerwen-struggling-with-medical-issue-at-world-championship-931773-20261223"
         },
         {
-          "title": "Andy's Bet Club: nøgletal",
+          "title": "Andy's Bet Club: statistik for kampen",
           "url": "https://andysbetclub.co.uk/predictions/michael-van-gerwen-v-ryan-joyce/"
-        },
-        {
-          "title": "Dartsnews: van Gerwen om øjenproblemet",
-          "url": "https://dartsnews.com/pdc/three-days-ago-you-didnt-want-to-see-it-michael-van-gerwen-opens-up-on-troublesome-eye-problem"
-        },
-        {
-          "title": "Dartsnews: optakt til 29. december",
-          "url": "https://dartsnews.com/pdc/2027-world-darts-championship-preview-michael-van-gerwen-beau-greaves-and-luke-littler-headline-stacked-session"
-        },
-        {
-          "title": "Kalshi: markedsodds",
-          "url": "https://kalshi.com/markets/kxdartsmatch/michael-van-gerwen-vs-ryan-joyce/kxdartsmatch-26dec291415mvanrjoy"
         }
       ]
     }
