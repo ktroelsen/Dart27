@@ -158,6 +158,20 @@ public class RulesTests
         Assert.Equal(5, Rules.Score(Draw.Find(g, "r16-5"), x, g.Guesses)!.Total);
     }
 
+    [Theory]
+    [InlineData(6, 6, Most.Equal, 4)]
+    [InlineData(6, 6, Most.A, 0)]
+    [InlineData(7, 6, Most.A, 1)]
+    [InlineData(7, 6, Most.Equal, 0)]
+    public void Most_180s_and_the_rarer_tie(int a, int b, Most guess, int points)
+    {
+        var g = Game();
+        Rules.SaveGuess(g, "A", "r16-5", Pick("gary-anderson", 2, null, null, null, guess), Before);
+        Rules.SetResult(g, "r16-5", 2, 4);
+        Rules.SetStats(g, "r16-5", new Stats { T180A = a, T180B = b });
+        Assert.Equal(points, Rules.Score(Draw.Find(g, "r16-5"), g.Guesses[0], g.Guesses)!.Most180);
+    }
+
     [Fact]
     public void Points_for_everything_right()
     {
