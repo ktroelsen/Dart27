@@ -15,6 +15,7 @@ public class GameDoc
     /// <summary>Rounds 1–3 and everything else Wikipedia lists, for the players' way through the tournament.</summary>
     public List<Played> Played { get; set; } = [];
     public List<Guess> Guesses { get; set; } = [];
+    /// <summary>No longer part of the game: the bracket is only for information since 30 December. Kept as it was filled in.</summary>
     public List<BracketGuess> Brackets { get; set; } = [];
     public List<Comment> Comments { get; set; } = [];
     public List<string> People { get; set; } = [];
@@ -137,8 +138,6 @@ public class Prediction
 public class Analysis
 {
     public Dictionary<string, double> Strengths { get; set; } = [];
-    public Dictionary<string, string> Bracket { get; set; } = [];
-    public DateTimeOffset? BracketAt { get; set; }
     public Dictionary<string, Prediction> Predictions { get; set; } = [];
     public Dictionary<string, Stats> Stats { get; set; } = [];
 }

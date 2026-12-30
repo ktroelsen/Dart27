@@ -1,4 +1,4 @@
-import { ChevronRight, GitFork } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import type { Match } from '../api';
@@ -41,10 +41,7 @@ export default function Home() {
             <ChevronRight className="h-6 w-6 shrink-0" />
           </Link>
         )}
-        {!s.bracketLocked && !s.bracketDone.includes(user!.name) ? (
-          <Link to="/traeet" className="card flex items-center gap-3 p-5"><GitFork className="h-8 w-8 shrink-0 text-accent" />
-            <span className="flex-1"><span className="block font-bold">Udfyld træet til finalen</span><span className="text-sm text-muted">Lukker om {left(s.bracketLock, now) ?? '0 min.'}</span></span></Link>
-        ) : me >= 0 && (
+        {me >= 0 && (
           <Link to="/stilling" className="card flex items-center gap-4 p-5"><span className="text-3xl font-extrabold text-accent num">{me + 1}.</span>
             <span className="flex-1"><span className="block font-bold">Din plads i stillingen</span><span className="text-sm text-muted num">{s.table[me].points} point{me > 0 ? `, ${s.table[0].points - s.table[me].points} efter ${s.table[0].name}` : ''}</span></span></Link>
         )}

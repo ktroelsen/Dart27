@@ -8,7 +8,6 @@ import { useGame } from '../state';
 const RULES: [string, string][] = [
   ['Vinder af kampen, mest for en underdog', '1–5'], ['Præcist sætresultat', '+2'], ["Over/under antal 180'ere", '2'], ['Tættest på højeste lukning', '2'],
   ["Flest 180'ere", '1'], ["Lige mange 180'ere", '4'], ['9-darter: rigtigt nej', '1'], ['9-darter: rigtigt ja', '10'],
-  ['Træet: kvartfinalist', '1'], ['Træet: semifinalist', '3'], ['Træet: finalist', '6'], ['Træet: verdensmester', '12'],
 ];
 
 export default function Standings() {
@@ -33,7 +32,7 @@ export default function Standings() {
           <li key={r.name} className={`card flex items-center gap-4 p-4 ${r.name === user?.name ? 'ring-2 ring-accent' : ''}`}>
             <span className={`w-8 text-center text-xl font-extrabold num ${['', 'text-gold', 'text-silver', 'text-bronze'][r.points ? place(i) : 0] ?? 'text-muted'}`}>{place(i)}</span>
             <span className="min-w-0 flex-1"><span className="flex items-center gap-1.5 truncate font-bold">{r.name}{r.name === 'Claude' && <Bot className="h-4 w-4 text-muted" />}</span>
-              <span className="text-xs text-muted">{r.guesses} gæt · {r.winners} rigtige vindere · {r.exact} præcise{r.bracketPoints ? ` · ${r.bracketPoints} fra træet` : ''}</span></span>
+              <span className="text-xs text-muted">{r.guesses} gæt · {r.winners} rigtige vindere · {r.exact} præcise</span></span>
             <span className="text-2xl font-extrabold num">{r.points}</span>
           </li>
         ))}

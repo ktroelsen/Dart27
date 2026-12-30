@@ -13,11 +13,6 @@ public static class Draw
 
     static readonly DateTimeOffset Tue29Eve = Utc(12, 29, 19, 0), Wed30Noon = Utc(12, 30, 12, 30), Wed30Eve = Utc(12, 30, 19, 0);
 
-    /// <summary>Brackets lock when the first afternoon session of the last 16 starts.</summary>
-    public static readonly DateTimeOffset BracketLock = Wed30Noon;
-    /// <summary>These two were played before the game opened, so they give no bracket points to anyone.</summary>
-    public static readonly string[] NoBracketPoints = ["r16-1", "r16-2"];
-
     public static int FirstTo(Round r) => r switch { Round.R32 or Round.R16 => 4, Round.QF => 5, Round.SF => 6, _ => 7 };
     static double Line(Round r) => r switch { Round.R32 or Round.R16 => 13.5, Round.QF => 17.5, Round.SF => 21.5, _ => 25.5 };
 

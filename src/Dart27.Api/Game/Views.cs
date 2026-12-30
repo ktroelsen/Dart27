@@ -4,26 +4,23 @@ public record GuessView(string By, string Winner, int WinnerSets, int LoserSets,
 public record MatchView(string Id, Round Round, int Index, string? A, string? B, List<string> CanA, List<string> CanB, DateTimeOffset StartUtc, bool StartKnown,
     int? No, int SetsA, int SetsB, List<int[]> Sets, double? AvgA, double? AvgB, bool Done, bool Manual, bool Locked, bool Started, bool Held, double Line180, int FirstTo, int WinPointsA, int WinPointsB, Stats? Stats,
     Prediction? Prediction, List<GuessView> Guesses, List<string> Guessed);
-public record BracketView(string By, Dictionary<string, string> Picks, int Points);
-public record TableRow(string Name, int Points, int MatchPoints, int BracketPoints, int Winners, int Exact, int Guesses);
+public record TableRow(string Name, int Points, int Winners, int Exact, int Guesses);
 public record PlayerView(Player Player, long? Image, Dictionary<string, double> Chances);
 public record StateView(int Version, DateTimeOffset Now, List<MatchView> Matches, List<PlayerView> Players, List<Played> Played, List<TableRow> Table,
-    List<BracketView> Brackets, List<string> BracketDone, DateTimeOffset BracketLock, bool BracketLocked, List<Comment> Comments, Pending? Pending, PredictError? PredictError,
+    List<string> Brackets, bool BracketLocked, List<Comment> Comments, Pending? Pending, PredictError? PredictError,
     string? PredictUrl, DateTimeOffset? SyncedAt, string? SyncError);
 
 public static class Views
 {
-    /// <summary>What one person may see: others' guesses stay hidden until the match (or the bracket) locks.</summary>
+    /// <summary>What one person may see: others' guesses stay hidden until the match locks.</summary>
     public static StateView State(GameDoc g, string me, DateTimeOffset now, string? predictUrl)
     {
         var chances = Outlook.Compute(g);
-        var bracketLocked = now >= Draw.BracketLock;
         return new(g.Version, now,
             [.. g.Matches.Select(m => Of(g, m, me, now))],
             [.. Draw.Players.Select(p => new PlayerView(p, g.Images.TryGetValue(p.Id, out var v) ? v : null, chances.GetValueOrDefault(p.Id) ?? []))],
             g.Played, Table(g),
-            [.. g.Brackets.Where(b => bracketLocked || b.By == me).Select(b => new BracketView(b.By, b.Picks, Rules.Score(g, b)))],
-            [.. g.Brackets.Select(b => b.By)], Draw.BracketLock, bracketLocked,
+            [], true, // for phones that still have the app open from when the bracket was a game
             g.Comments, g.Pending, g.PredictError, predictUrl, g.SyncedAt, g.SyncError);
     }
 
@@ -41,14 +38,12 @@ public static class Views
 
     public static List<TableRow> Table(GameDoc g)
     {
-        var names = g.People.Concat(g.Guesses.Select(x => x.By)).Concat(g.Brackets.Select(b => b.By)).Append(Rules.Claude).Distinct();
+        var names = g.People.Concat(g.Guesses.Select(x => x.By)).Append(Rules.Claude).Distinct();
         return [.. names.Select(name =>
         {
             var mine = g.Guesses.Where(x => x.By == name).ToList();
             var points = mine.Select(x => Rules.Score(Draw.Find(g, x.MatchId), x, g.Guesses)).OfType<Points>().ToList();
-            var fromMatches = points.Sum(p => p.Total);
-            var fromBracket = g.Brackets.FirstOrDefault(b => b.By == name) is { } b ? Rules.Score(g, b) : 0;
-            return new TableRow(name, fromMatches + fromBracket, fromMatches, fromBracket, points.Count(p => p.Winner > 0), points.Count(p => p.Score > 0), mine.Count);
+            return new TableRow(name, points.Sum(p => p.Total), points.Count(p => p.Winner > 0), points.Count(p => p.Score > 0), mine.Count);
         }).OrderByDescending(r => r.Points).ThenByDescending(r => r.Exact).ThenByDescending(r => r.Winners).ThenBy(r => r.Name)];
     }
 }

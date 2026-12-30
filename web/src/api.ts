@@ -81,13 +81,12 @@ export type Match = {
   guesses: Guess[]; guessed: string[];
 };
 export type Played = { no: number; round: number; date: string; a: string; b: string; setsA: number; setsB: number; avgA: number | null; avgB: number | null };
-export type TableRow = { name: string; points: number; matchPoints: number; bracketPoints: number; winners: number; exact: number; guesses: number };
-export type Bracket = { by: string; picks: Record<string, string>; points: number };
+export type TableRow = { name: string; points: number; winners: number; exact: number; guesses: number };
 export type Comment = { id: string; matchId: string | null; by: string; text: string; at: string };
 
 export type State = {
-  version: number; now: string; matches: Match[]; players: PlayerView[]; played: Played[]; table: TableRow[]; brackets: Bracket[]; bracketDone: string[];
-  bracketLock: string; bracketLocked: boolean; comments: Comment[]; pending: { matchId: string; at: string } | null; predictError: { matchId: string; text: string } | null;
+  version: number; now: string; matches: Match[]; players: PlayerView[]; played: Played[]; table: TableRow[];
+  comments: Comment[]; pending: { matchId: string; at: string } | null; predictError: { matchId: string; text: string } | null;
   /** GitHub's page with the "Run workflow" button; null when the server can start it itself. */
   predictUrl: string | null; syncedAt: string | null; syncError: string | null;
 };

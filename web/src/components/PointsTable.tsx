@@ -49,10 +49,6 @@ export default function PointsTable() {
                 {cells(m)}
               </tr>
             ))}
-            <tr>
-              <th scope="row" className={`${first} font-bold`}>Træet</th>
-              {people.map((r) => <td key={r.name} className={`px-2 font-semibold ${mine(r.name)}`}>{r.bracketPoints}</td>)}
-            </tr>
           </tbody>
         </table>
       </div>

@@ -185,11 +185,6 @@ public class Sync(IHttpClientFactory http, JsonDoc<GameDoc> doc, IConfiguration 
             };
             if (g.Pending?.MatchId == id) g.Pending = null;
         }
-        if (a.Bracket.Count > 0 && a.BracketAt < Draw.BracketLock && now < Draw.BracketLock && g.Brackets.All(b => b.By != Rules.Claude))
-        {
-            // Never let a bad file stop the rest.
-            try { Rules.SaveBracket(g, Rules.Claude, a.Bracket, now); } catch (RuleException) { /* a pick is already out */ }
-        }
         ExpirePending(g, now);
     }
 

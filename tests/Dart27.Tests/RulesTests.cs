@@ -244,21 +244,12 @@ public class RulesTests
     }
 
     [Fact]
-    public void A_bracket_must_hang_together_and_gives_more_the_further_it_gets()
+    public void An_old_bracket_gives_no_points()
     {
         var g = Game();
-        var picks = RealAnalysis().Bracket;
-        Rules.SaveBracket(g, "KT", picks, Before);
-        Assert.Throws<RuleException>(() => Rules.SaveBracket(g, "KT", new() { ["r16-5"] = "gary-anderson", ["qf-3"] = "daryl-gurney" }, Before));
-        Assert.Throws<RuleException>(() => Rules.SaveBracket(g, "KT", picks, Draw.BracketLock));
-        var b = g.Brackets.Single();
-        Rules.SetResult(g, "r16-1", 4, 1);
-        Rules.SetResult(g, "r16-2", 0, 4);
-        Assert.Equal(0, Rules.Score(g, b)); // played before the game opened
+        g.Brackets.Add(new() { By = Rules.Claude, Picks = new() { ["r16-3"] = "luke-humphries" }, At = Before });
         Rules.SetResult(g, "r16-3", 4, 1);
-        Assert.Equal(1, Rules.Score(g, b));
-        Rules.SetResult(g, "qf-1", 5, 1);
-        Assert.Equal(4, Rules.Score(g, b));
+        Assert.Equal(0, Views.Table(g).Single(r => r.Name == Rules.Claude).Points);
     }
 
     [Fact]
@@ -287,13 +278,11 @@ public class RulesTests
         Assert.Equal(line, Draw.Find(g, "r16-6").Line180);
         Assert.Equal(14.5, Draw.Find(g, "r16-4").Line180);
         Assert.Null(g.Pending);
-        Assert.Single(g.Brackets);
 
         var late = Game();
         Sync.ApplyAnalysis(late, a, Last);
         Assert.DoesNotContain(late.Guesses, x => x.MatchId == "r16-4");
         Assert.Contains("r16-4", late.Predictions.Keys); // still worth reading
-        Assert.Empty(late.Brackets);
     }
 
     [Fact]

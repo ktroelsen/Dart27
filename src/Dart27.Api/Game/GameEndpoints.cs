@@ -19,7 +19,7 @@ public static class GameEndpoints
         {
             var g = await doc.ReadAsync(ct);
             var now = clock.GetUtcNow();
-            var locked = g.Matches.Count(m => m.Locked(now)) + (now >= Draw.BracketLock ? 100 : 0);
+            var locked = g.Matches.Count(m => m.Locked(now));
             var etag = $"\"v{g.Version}-{locked}-{Uri.EscapeDataString(user.Identity!.Name!)}\"";
             http.Response.Headers.ETag = etag;
             http.Response.Headers.CacheControl = "no-cache, private";
@@ -29,7 +29,6 @@ public static class GameEndpoints
         });
 
         api.MapPut("/matches/{id}/guess", (string id, GuessInput body, Ctx c) => c.Change((g, now) => Rules.SaveGuess(g, c.Me, id, body, now)));
-        api.MapPut("/bracket", (BracketInput body, Ctx c) => c.Change((g, now) => Rules.SaveBracket(g, c.Me, body.Picks ?? [], now)));
 
         api.MapPost("/comments", (CommentInput body, Ctx c) => c.Change((g, now) =>
         {
@@ -194,6 +193,5 @@ public class Ctx(HttpContext http, JsonDoc<GameDoc> doc, TimeProvider clock, ICo
     }
 }
 
-public record BracketInput(Dictionary<string, string>? Picks);
 public record CommentInput(string? MatchId, string? Text);
 public record ResultInput(int SetsA, int SetsB, Stats? Stats = null);

@@ -41,31 +41,6 @@ public static class Rules
         });
     }
 
-    /// <summary>A whole bracket at once. Every pick must be able to reach its match through the other picks.</summary>
-    public static void SaveBracket(GameDoc g, string by, Dictionary<string, string> picks, DateTimeOffset now)
-    {
-        if (now >= Draw.BracketLock) throw new RuleException("Vejen til finalen er låst.");
-        var clean = new Dictionary<string, string>();
-        foreach (var m in g.Matches.Where(m => m.Round != Round.R32).OrderBy(m => m.Round))
-        {
-            if (!picks.TryGetValue(m.Id, out var p)) continue;
-            bool Can(bool sideA, string? feeder) => m.Round == Round.R16
-                ? Draw.Candidates(g, m, sideA).Contains(p)
-                : (Draw.Find(g, feeder!).Winner ?? clean.GetValueOrDefault(feeder!)) == p;
-            var f = Draw.Feeders(m);
-            if (!Can(true, f.A) && !Can(false, f.B)) throw new RuleException("Træet hænger ikke sammen: en vinder er ikke med i runden før.");
-            clean[m.Id] = p;
-        }
-        g.Brackets.RemoveAll(b => b.By == by);
-        g.Brackets.Add(new BracketGuess { By = by, Picks = clean, At = now });
-    }
-
-    public static int BracketPoints(Round r) => r switch { Round.R32 => 0, Round.R16 => 1, Round.QF => 3, Round.SF => 6, _ => 12 };
-
-    public static int Score(GameDoc g, BracketGuess b) => g.Matches
-        .Where(m => m.Winner is not null && !Draw.NoBracketPoints.Contains(m.Id) && b.Picks.GetValueOrDefault(m.Id) == m.Winner)
-        .Sum(m => BracketPoints(m.Round));
-
     public const int SharedPoints = 6;
 
     /// <summary>The bigger the favourite, the less a win is worth: 6 points are split 1–5 to 5–1 by the chances. Follows the
