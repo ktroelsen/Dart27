@@ -80,7 +80,7 @@ export default function GuessForm({ m, late }: { m: Match; late?: string }) {
       <Row title={`180'ere i alt: over eller under ${dec(m.line180)}?`} points="2 point">
         <Choice label="Antal 180'ere" value={over180} onChange={edit(setOver)} options={[[true, `Over ${dec(m.line180)}`], [false, `Under ${dec(m.line180)}`]]} />
       </Row>
-      <Row title="Hvem kaster flest 180'ere?" points="1 point. Lige: 4">
+      <Row title="Hvem kaster flest 180'ere?" points="1 point">
         <Choice<Most> label="Flest 180'ere" value={most180} onChange={edit(setMost)} options={[['A', a], ['Equal', 'Lige mange'], ['B', b]]} />
       </Row>
       <Row title="Kampens højeste lukning" points="2 point til den tætteste">

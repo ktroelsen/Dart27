@@ -87,7 +87,7 @@ public static class Rules
         if (s is { T180A: { } a, T180B: { } b })
         {
             if (x.Over180 is { } o && o == a + b > m.Line180) over = 2;
-            if (x.Most180 is { } q && q == (a > b ? Most.A : a < b ? Most.B : Most.Equal)) most = q == Most.Equal ? 4 : 1; // a tie is about four times as rare
+            if (x.Most180 is { } q && q == (a > b ? Most.A : a < b ? Most.B : Most.Equal)) most = 1;
         }
         if (s?.High is { } h && x.High is { } mine)
         {

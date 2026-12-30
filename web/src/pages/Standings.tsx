@@ -5,7 +5,7 @@ import { useGame } from '../state';
 
 const RULES: [string, string][] = [
   ['Vinder af kampen, mest for en underdog', '1–5'], ['Præcist sætresultat', '+2'], ["Over/under antal 180'ere", '2'], ['Tættest på højeste lukning', '2'],
-  ["Flest 180'ere", '1'], ["Lige mange 180'ere", '4'], ['9-darter: rigtigt nej', '1'], ['9-darter: rigtigt ja', '10'],
+  ["Flest 180'ere", '1'], ['9-darter: rigtigt nej', '1'], ['9-darter: rigtigt ja', '10'],
   ['Træet: kvartfinalist', '1'], ['Træet: semifinalist', '3'], ['Træet: finalist', '6'], ['Træet: verdensmester', '12'],
 ];
 
