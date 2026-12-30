@@ -121,6 +121,20 @@ public class RulesTests
     }
 
     [Fact]
+    public void The_admin_can_write_a_late_guess_but_not_change_one_made_in_time()
+    {
+        var g = Game();
+        g.People = ["KT", "Late"];
+        Rules.SaveGuess(g, "KT", "r16-5", Pick("gary-anderson"), Before);
+        Assert.Throws<RuleException>(() => Rules.SaveLateGuess(g, "Late", "r16-5", Pick("gary-anderson"), Before));
+        Rules.SaveLateGuess(g, "Late", "r16-5", Pick("gary-anderson"), Last);
+        Rules.SaveLateGuess(g, "Late", "r16-5", Pick("daryl-gurney"), Last);
+        Assert.Throws<RuleException>(() => Rules.SaveLateGuess(g, "KT", "r16-5", Pick("daryl-gurney"), Last));
+        Assert.Throws<RuleException>(() => Rules.SaveLateGuess(g, "Nobody", "r16-5", Pick("daryl-gurney"), Last));
+        Assert.Equal([("KT", "gary-anderson", false), ("Late", "daryl-gurney", true)], g.Guesses.Select(x => (x.By, x.Winner, x.Late)));
+    }
+
+    [Fact]
     public void The_admin_starts_a_match_and_its_guesses_lock_at_once()
     {
         var g = Game();

@@ -83,6 +83,8 @@ public record Played(int No, int Round, DateOnly Date, string A, string B, int S
 
 public class Guess
 {
+    /// <summary>Written by the admin after the match had locked.</summary>
+    public bool Late { get; set; }
     public required string By { get; set; }
     public required string MatchId { get; set; }
     public required string Winner { get; set; }

@@ -29,6 +29,7 @@ export default function Overview({ m }: { m: Match }) {
                   return (
                     <li key={g.by} className="flex items-center justify-between gap-2 py-2.5">
                       <span className="min-w-0"><span className={`block truncate ${mine(g)}`}>{g.by}</span>
+                        {g.late && <span className="block text-xs text-muted">Skrevet ind for sent</span>}
                         {m.done ? <span className="block text-xs text-muted num">{g.points?.total ?? 0} point</span>
                           : !hit && <span className="block text-xs text-muted">Kun vinderen kan nås</span>}</span>
                       <span className={`shrink-0 rounded-lg px-2 py-1 text-lg font-extrabold num ${hit ? 'bg-chip-green' : 'text-muted line-through'}`}>{g.winnerSets}–{g.loserSets}</span>

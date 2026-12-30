@@ -24,11 +24,12 @@ const Row = ({ title, points, children }: { title: string; points: string; child
   </div>
 );
 
-export default function GuessForm({ m }: { m: Match }) {
+/** One's own guess, or, with `late`, the admin's form for somebody who was too late. */
+export default function GuessForm({ m, late }: { m: Match; late?: string }) {
   const s = useGame();
   const { change } = useStateCtx();
   const { user } = useAuth();
-  const mine = m.guesses.find((g) => g.by === user?.name);
+  const mine = m.guesses.find((g) => g.by === (late ?? user?.name));
   const [score, setScore] = useState<string | null>(mine ? `${mine.winner}:${mine.loserSets}` : null);
   const [over180, setOver] = useState<boolean | null>(mine?.over180 ?? null);
   const [high, setHigh] = useState(mine?.high?.toString() ?? '');
@@ -48,7 +49,7 @@ export default function GuessForm({ m }: { m: Match }) {
     const [winner, loserSets] = score.split(':');
     const json: GuessInput = { winner, loserSets: Number(loserSets), over180, high: high ? Number(high) : null, most180, nineDarter };
     setBusy(true); setError(null);
-    try { await change(`/api/matches/${m.id}/guess`, { method: 'PUT', json }); setSaved(true); }
+    try { await change(`/api/matches/${m.id}/guess${late ? `/${encodeURIComponent(late)}` : ''}`, { method: 'PUT', json }); setSaved(true); }
     catch (err) { setError(errorMessage(err)); }
     finally { setBusy(false); }
   }
@@ -91,7 +92,7 @@ export default function GuessForm({ m }: { m: Match }) {
       </Row>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <button type="submit" disabled={busy || !score} className="btn-primary w-full">
-        {busy ? 'Gemmer…' : saved ? 'Gemt' : !score ? 'Vælg et resultat først' : mine ? 'Gem ændringer' : 'Gem mit gæt'}
+        {busy ? 'Gemmer…' : saved ? 'Gemt' : !score ? 'Vælg et resultat først' : mine ? 'Gem ændringer' : late ? `Gem gæt for ${late}` : 'Gem mit gæt'}
       </button>
     </form>
   );

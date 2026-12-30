@@ -6,6 +6,7 @@ import AdminMatch from '../components/AdminMatch';
 import Avatar from '../components/Avatar';
 import Comments from '../components/Comments';
 import GuessForm from '../components/GuessForm';
+import LateGuess from '../components/LateGuess';
 import Overview from '../components/Overview';
 import Path from '../components/Path';
 import PredictionPanel from '../components/PredictionPanel';
@@ -77,6 +78,7 @@ export default function MatchPage() {
         </Section>
       )}
       {known && m.locked && <Section title="Vores gæt"><Overview m={m} /></Section>}
+      {known && m.locked && user?.admin && <Section title="Gæt for en, der ikke nåede det"><LateGuess m={m} /></Section>}
       {known && <Section title="Claudes forudsigelse"><PredictionPanel m={m} /></Section>}
       {known && <Section title="Turneringen indtil nu"><div className="grid gap-3 sm:grid-cols-2"><Path id={m.a!} title /><Path id={m.b!} title /></div></Section>}
       {known && user?.admin && <Section title="Admin"><AdminMatch key={`${m.id}-${m.setsA}-${m.setsB}-${m.done}-${JSON.stringify(m.stats)}`} m={m} /></Section>}

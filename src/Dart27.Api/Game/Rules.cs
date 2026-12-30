@@ -12,8 +12,22 @@ public static class Rules
 
     public static void SaveGuess(GameDoc g, string by, string matchId, GuessInput x, DateTimeOffset now)
     {
+        if (Draw.Find(g, matchId).Locked(now)) throw new RuleException("Kampen er begyndt, så gættet er låst.");
+        Put(g, by, matchId, x, now, late: false);
+    }
+
+    /// <summary>The admin writes a guess for somebody who was too late. It is marked for all to see and never replaces one made in time.</summary>
+    public static void SaveLateGuess(GameDoc g, string by, string matchId, GuessInput x, DateTimeOffset now)
+    {
+        if (!Draw.Find(g, matchId).Locked(now)) throw new RuleException("Kampen er ikke låst endnu, så spilleren kan selv gætte.");
+        if (!g.People.Contains(by)) throw new RuleException("Spilleren er ikke med i spillet.");
+        if (g.Guesses.Any(o => o.By == by && o.MatchId == matchId && !o.Late)) throw new RuleException("Spilleren har allerede gættet på kampen.");
+        Put(g, by, matchId, x, now, late: true);
+    }
+
+    static void Put(GameDoc g, string by, string matchId, GuessInput x, DateTimeOffset now, bool late)
+    {
         var m = Draw.Find(g, matchId);
-        if (m.Locked(now)) throw new RuleException("Kampen er begyndt, så gættet er låst.");
         if (m.A is null || m.B is null) throw new RuleException("Spillerne er ikke fundet endnu.");
         if (x.Winner != m.A && x.Winner != m.B) throw new RuleException("Vælg en af de to spillere.");
         if (x.LoserSets < 0 || x.LoserSets >= Draw.FirstTo(m.Round)) throw new RuleException("Resultatet passer ikke til kampen.");
@@ -23,7 +37,7 @@ public static class Rules
         g.Guesses.Add(new Guess
         {
             By = by, MatchId = matchId, Winner = x.Winner!, WinnerSets = Draw.FirstTo(m.Round), LoserSets = x.LoserSets,
-            Over180 = x.Over180, High = x.High, Most180 = x.Most180, NineDarter = x.NineDarter, At = now,
+            Over180 = x.Over180, High = x.High, Most180 = x.Most180, NineDarter = x.NineDarter, At = now, Late = late,
         });
     }
 

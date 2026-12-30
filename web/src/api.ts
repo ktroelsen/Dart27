@@ -60,7 +60,7 @@ export type Points = { winner: number; score: number; over180: number; high: num
 export type GuessInput = {
   winner: string; loserSets: number; over180: boolean | null; high: number | null; most180: Most | null; nineDarter: boolean | null;
 };
-export type Guess = GuessInput & { by: string; winnerSets: number; points: Points | null };
+export type Guess = GuessInput & { by: string; winnerSets: number; late: boolean; points: Points | null };
 export type Stats = { t180A: number | null; t180B: number | null; high: number | null; nineDarter: boolean | null; source?: string | null; manual?: boolean };
 /** What Claude read on a screenshot; saved only when the admin says so. */
 export type Screenshot = { finished: boolean; setsA: number | null; setsB: number | null; t180A: number | null; t180B: number | null; high: number | null };
