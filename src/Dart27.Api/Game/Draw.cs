@@ -91,7 +91,7 @@ public static class Draw
         var had = m.A is not null && m.B is not null;
         m.A = a; m.B = b;
         if (!had) return;
-        m.SetsA = m.SetsB = 0; m.Sets = []; m.AvgA = m.AvgB = null; m.Done = m.Manual = false; m.Stats = null; m.StartedAt = null; m.WinPointsA = null;
+        m.SetsA = m.SetsB = 0; m.Sets = []; m.AvgA = m.AvgB = null; m.Done = m.Manual = false; m.Stats = null; m.StartedAt = null; m.Held = false; m.WinPointsA = null;
     }
 
     static DateTimeOffset Utc(int month, int day, int h, int min) => new(month == 12 ? 2026 : 2027, month, day, h, min, 0, TimeSpan.Zero);

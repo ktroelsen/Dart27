@@ -36,8 +36,8 @@ export default function Home() {
       <div className="mb-8 grid gap-3 sm:grid-cols-2">
         {next && (
           <Link to={toGuess[0] ? `/kamp/${toGuess[0].id}` : `/kamp/${next.id}`} className="flex items-center gap-3 rounded-2xl bg-accent p-5 text-on-accent">
-            <span className="min-w-0 flex-1"><span className="block text-3xl font-extrabold num">{left(next.startUtc, now) ?? 'Nu'}</span>
-              <span className="block font-medium">{toGuess.length ? `til næste kamp låser. Du mangler ${toGuess.length === 1 ? 'at gætte én' : `at gætte ${toGuess.length}`}.` : 'til næste kamp. Du er klar!'}</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-3xl font-extrabold num">{next.held ? 'Forsinket' : left(next.startUtc, now) ?? 'Nu'}</span>
+              <span className="block font-medium">{next.held ? `Næste kamp er åben lidt endnu. ${toGuess.length ? `Du mangler ${toGuess.length === 1 ? 'at gætte én' : `at gætte ${toGuess.length}`}.` : 'Du er klar!'}` : toGuess.length ? `til næste kamp låser. Du mangler ${toGuess.length === 1 ? 'at gætte én' : `at gætte ${toGuess.length}`}.` : 'til næste kamp. Du er klar!'}</span></span>
             <ChevronRight className="h-6 w-6 shrink-0" />
           </Link>
         )}

@@ -25,7 +25,7 @@ export default function Live() {
       {next && (
         <section className="card p-5">
           <h2 className="font-bold">Næste kamp: {sideName(s, next, 'a')} mod {sideName(s, next, 'b')}</h2>
-          <p className="mt-1 text-sm text-muted">{dayName(next.startUtc, now)} {startText(next)}. {left(next.startUtc, now) && `Låser senest om ${left(next.startUtc, now)} `}{next.guessed.length ? `Har gættet: ${next.guessed.join(', ')}.` : 'Ingen har gættet endnu.'}</p>
+          <p className="mt-1 text-sm text-muted">{dayName(next.startUtc, now)} {startText(next)}. {next.held ? 'Forsinket, så I kan stadig gætte. ' : left(next.startUtc, now) && `Låser senest om ${left(next.startUtc, now)} `}{next.guessed.length ? `Har gættet: ${next.guessed.join(', ')}.` : 'Ingen har gættet endnu.'}</p>
           <div className="mt-4 space-y-3"><Link to={`/kamp/${next.id}`} className="btn-quiet w-full">Til kampen</Link><StartMatch m={next} /></div>
         </section>
       )}

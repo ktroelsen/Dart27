@@ -73,7 +73,7 @@ export default function MatchPage() {
       {known && user?.admin && !m.done && <div className="mt-4"><StartMatch m={m} /></div>}
       {known && !m.locked && (
         <Section title="Dit gæt">
-          <p className="mb-3 text-sm text-muted">Låser, når kampen startes, og senest om {left(m.startUtc, now) ?? '0 min.'} De andre kan først se dit gæt bagefter.{m.guessed.length > 0 && ` Har gættet: ${m.guessed.join(', ')}.`}</p>
+          <p className="mb-3 text-sm text-muted">{m.held ? 'Kampen er forsinket, så du kan stadig gætte. Låser, når den startes.' : `Låser, når kampen startes, og senest om ${left(m.startUtc, now) ?? '0 min.'}`} De andre kan først se dit gæt bagefter.{m.guessed.length > 0 && ` Har gættet: ${m.guessed.join(', ')}.`}</p>
           <GuessForm key={m.id} m={m} />
         </Section>
       )}

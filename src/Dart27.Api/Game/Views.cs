@@ -2,7 +2,7 @@ namespace Dart27.Api.Game;
 
 public record GuessView(string By, string Winner, int WinnerSets, int LoserSets, bool? Over180, int? High, Most? Most180, bool? NineDarter, bool Late, Points? Points);
 public record MatchView(string Id, Round Round, int Index, string? A, string? B, List<string> CanA, List<string> CanB, DateTimeOffset StartUtc, bool StartKnown,
-    int? No, int SetsA, int SetsB, List<int[]> Sets, double? AvgA, double? AvgB, bool Done, bool Manual, bool Locked, bool Started, double Line180, int FirstTo, int WinPointsA, int WinPointsB, Stats? Stats,
+    int? No, int SetsA, int SetsB, List<int[]> Sets, double? AvgA, double? AvgB, bool Done, bool Manual, bool Locked, bool Started, bool Held, double Line180, int FirstTo, int WinPointsA, int WinPointsB, Stats? Stats,
     Prediction? Prediction, List<GuessView> Guesses, List<string> Guessed);
 public record BracketView(string By, Dictionary<string, string> Picks, int Points);
 public record TableRow(string Name, int Points, int MatchPoints, int BracketPoints, int Winners, int Exact, int Guesses);
@@ -32,7 +32,7 @@ public static class Views
         var all = g.Guesses.Where(x => x.MatchId == m.Id).ToList();
         var locked = m.Locked(now);
         return new(m.Id, m.Round, m.Index, m.A, m.B, [.. Draw.Candidates(g, m, true)], [.. Draw.Candidates(g, m, false)], m.StartUtc, m.StartKnown,
-            m.No, m.SetsA, m.SetsB, m.Sets, m.AvgA, m.AvgB, m.Done, m.Manual, locked, m.StartedAt is not null, m.Line180, Draw.FirstTo(m.Round), m.WinPoints(true), m.WinPoints(false), m.Stats,
+            m.No, m.SetsA, m.SetsB, m.Sets, m.AvgA, m.AvgB, m.Done, m.Manual, locked, m.StartedAt is not null, m.Held, m.Line180, Draw.FirstTo(m.Round), m.WinPoints(true), m.WinPoints(false), m.Stats,
             // A corrected earlier result can change who plays; then the old analysis is about another match.
             g.Predictions.GetValueOrDefault(m.Id) is { } p && p.A == m.A && p.B == m.B ? p : null,
             [.. all.Where(x => locked || x.By == me).Select(x => new GuessView(x.By, x.Winner, x.WinnerSets, x.LoserSets, x.Over180, x.High, x.Most180, x.NineDarter, x.Late, Rules.Score(m, x, all)))],

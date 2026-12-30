@@ -46,6 +46,8 @@ public class Match
     public bool StartKnown { get; set; }
     /// <summary>When the admin started the match; that locks the guesses before the expected time.</summary>
     public DateTimeOffset? StartedAt { get; set; }
+    /// <summary>The admin opened it again after its time had passed, because it begins later. The clock no longer locks it.</summary>
+    public bool Held { get; set; }
     /// <summary>Order of play within the tournament (Wikipedia's match number), when known.</summary>
     public int? No { get; set; }
     public int SetsA { get; set; }
@@ -65,7 +67,7 @@ public class Match
     public int WinPoints(bool a) => a ? WinPointsA ?? 3 : Rules.SharedPoints - (WinPointsA ?? 3);
     public string? Winner => !Done ? null : SetsA > SetsB ? A : B;
     /// <summary>The times are estimates, so a match that is already under way is locked too.</summary>
-    public bool Locked(DateTimeOffset now) => Done || StartedAt is not null || now >= StartUtc || Sets.Count > 0 || SetsA + SetsB > 0;
+    public bool Locked(DateTimeOffset now) => Done || StartedAt is not null || (now >= StartUtc && !Held) || Sets.Count > 0 || SetsA + SetsB > 0;
 }
 
 /// <summary>What the special bets are settled on. Any field may be unknown; its bet then waits.</summary>

@@ -73,7 +73,7 @@ export type Match = {
   /** Who can still end up on each side. */
   canA: string[]; canB: string[];
   startUtc: string; startKnown: boolean; no: number | null; setsA: number; setsB: number; sets: [number, number][];
-  avgA: number | null; avgB: number | null; done: boolean; manual: boolean; locked: boolean; started: boolean; line180: number; firstTo: number;
+  avgA: number | null; avgB: number | null; done: boolean; manual: boolean; locked: boolean; started: boolean; held: boolean; line180: number; firstTo: number;
   /** What a right guess on each side is worth; together 6. */
   winPointsA: number; winPointsB: number;
   stats: Stats | null; prediction: Prediction | null;

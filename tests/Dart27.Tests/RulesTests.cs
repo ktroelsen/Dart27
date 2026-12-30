@@ -121,6 +121,28 @@ public class RulesTests
     }
 
     [Fact]
+    public void A_delayed_match_can_be_opened_again_and_locks_when_it_starts()
+    {
+        var g = Game();
+        var m = Draw.Find(g, "r16-5");
+        Assert.True(m.Locked(Last));
+        Rules.Reopen(g, "r16-5", Last);
+        Rules.SaveGuess(g, "KT", "r16-5", Pick("gary-anderson"), Last.AddHours(2));
+        Rules.Start(g, "r16-5", Last.AddHours(2));
+        Assert.True(m.Locked(Last.AddHours(2)));
+        // Forgotten: the first set locks it, and then it stays locked.
+        Rules.Reopen(g, "r16-5", Last.AddHours(2));
+        m.Sets = [[3, 1]];
+        Assert.True(m.Locked(Last.AddHours(3)));
+        Assert.Throws<RuleException>(() => Rules.Reopen(g, "r16-5", Last.AddHours(3)));
+        // Started too early: undone, it still locks at its time.
+        Rules.Start(g, "r16-6", Before);
+        Rules.Reopen(g, "r16-6", Before);
+        Assert.False(Draw.Find(g, "r16-6").Locked(Before));
+        Assert.True(Draw.Find(g, "r16-6").Locked(Draw.Find(g, "r16-6").StartUtc));
+    }
+
+    [Fact]
     public void The_admin_can_write_a_late_guess_but_not_change_one_made_in_time()
     {
         var g = Game();

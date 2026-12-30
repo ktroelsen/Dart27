@@ -105,6 +105,17 @@ public static class Rules
         if (m.A is null || m.B is null) throw new RuleException("Spillerne er ikke fundet endnu.");
         if (m.Done) throw new RuleException("Kampen er slut.");
         m.StartedAt ??= now;
+        m.Held = false;
+    }
+
+    /// <summary>The admin opens a match again: after a slip, or because it begins later than expected. From then on it locks when
+    /// the admin starts it or the first set is on the board; before its expected time also when that comes.</summary>
+    public static void Reopen(GameDoc g, string id, DateTimeOffset now)
+    {
+        var m = Draw.Find(g, id);
+        if (m.Done || m.Sets.Count > 0 || m.SetsA + m.SetsB > 0) throw new RuleException("Kampen er i gang eller slut, så den kan ikke låses op.");
+        m.StartedAt = null;
+        m.Held = now >= m.StartUtc;
     }
 
     public static void SetResult(GameDoc g, string id, int a, int b)
